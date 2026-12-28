@@ -1,0 +1,13 @@
+[Unit]
+Description=Çırak dil modeli (llama.cpp llama-server)
+After=network-online.target
+
+[Service]
+EnvironmentFile=%h/.config/cirak/cirak.env
+ExecStart=%h/.local/share/cirak/llama.cpp/build/bin/llama-server -m ${CIRAK_MODEL} --host ${LLM_HOST} --port 8000 \
+  -c 3072 --jinja -fa on -ctk q8_0 -ctv q8_0 -ngl 99 -np 1 --cache-reuse 256 $LLM_EXTRA
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

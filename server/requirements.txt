@@ -1,0 +1,9 @@
+# Ev sunucusu (Jetson, mini bilgisayar…). Ses tanıma ve dil modeli ayrı süreçlerdir (whisper.cpp, llama.cpp).
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pyyaml>=6.0
+requests>=2.31
+numpy>=1.24
+tinytuya>=1.15            # Tuya / Smart Life cihazlar
+# İsteğe bağlı: sunucuda sesli okuma. Lisansı GPL-3.0 olduğu için ayrı kurulur:
+#   pip install "piper-tts>=1.3,<2"

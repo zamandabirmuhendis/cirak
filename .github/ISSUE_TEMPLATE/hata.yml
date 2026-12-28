@@ -1,0 +1,37 @@
+name: Bir şey çalışmıyor
+description: Beklediğin gibi olmayan bir şeyi anlat
+labels: [hata]
+body:
+  - type: textarea
+    id: ne-oldu
+    attributes:
+      label: Ne oldu?
+      description: Ne yaptın, ne bekliyordun, ne oldu? Ekran görüntüsü ekleyebilirsin.
+    validations:
+      required: true
+  - type: dropdown
+    id: yer
+    attributes:
+      label: Çırak nerede çalışıyor?
+      options: [Mac, Windows, Jetson, Başka]
+    validations:
+      required: true
+  - type: input
+    id: surum
+    attributes:
+      label: Sürüm
+      description: Ayarlar › Hakkında bölümünde yazar.
+      placeholder: 0.5.0
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Dil modeli
+      description: Hazır gelen mi, kendi dosyan mı?
+  - type: textarea
+    id: kayit
+    attributes:
+      label: Kayıtlar
+      description: Siyah pencerede yazanlar ya da Jetson'da `journalctl --user -u cirak -n 50`. Jeton, anahtar ve adres varsa önce sil.
+      render: text

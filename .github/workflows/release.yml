@@ -1,0 +1,81 @@
+# Kurulum dosyalarını hazırlar: Mac için .dmg, Windows için .exe.
+#   v0.5.0 gibi bir etiket gönderilince sürüm sayfasını taslak olarak açar ve dosyaları ekler.
+#   Actions › Sürüm › Run workflow ile yalnız dosyaları hazırlar; denemek için "Artifacts" bölümünden indirilir.
+name: Sürüm
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    name: Mac (.dmg)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Etiket ile sürüm aynı mı?
+        if: github.ref_type == 'tag'
+        run: grep -q "__version__ = \"${GITHUB_REF_NAME#v}\"" server/cirak/__init__.py
+      - run: pip install uv dmgbuild
+      - run: python deploy/paket/topla.py
+      - run: PAKET="$PWD/deploy/paket/build/cirak" clients/macos/build.sh --release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Cirak-Mac
+          path: clients/macos/build/*.dmg
+
+  windows:
+    name: Windows (.exe)
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install uv
+      - run: python deploy/paket/topla.py
+      - name: Kurulum dosyası
+        shell: bash
+        run: |
+          SURUM=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' server/cirak/__init__.py)
+          MSYS2_ARG_CONV_EXCL='*' "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "/DSurum=$SURUM" deploy/paket/cirak.iss
+      - name: Kur, aç, kapat
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem deploy/paket/build/*-Kurulum.exe
+          Start-Process $exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+          $kok = "$env:LOCALAPPDATA\Programs\Cirak"
+          Start-Process "$kok\python\pythonw.exe" -ArgumentList '-B','-m','cirak.baslat','--tarayici-yok' -WorkingDirectory "$kok\server"
+          $s = $null
+          foreach ($i in 1..60) { try { $s = Invoke-RestMethod http://127.0.0.1:8100/health; break } catch { Start-Sleep 1 } }
+          if (-not $s.yerel) { Get-Content "$env:LOCALAPPDATA\Çırak\cirak.log"; throw "Çırak açılmadı" }
+          Start-Process "$kok\python\pythonw.exe" -ArgumentList '-B','-m','cirak.baslat','--kapat' -WorkingDirectory "$kok\server" -Wait
+          try { Invoke-RestMethod http://127.0.0.1:8100/health -TimeoutSec 2; $acik = $true } catch { $acik = $false }
+          if ($acik) { throw "Çırak kapanmadı" }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Cirak-Windows
+          path: deploy/paket/build/*-Kurulum.exe
+
+  yayinla:
+    name: Sürüm sayfası (taslak)
+    if: github.ref_type == 'tag'
+    needs: [mac, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: gh run download "$GITHUB_RUN_ID" --dir dosyalar
+      - run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --generate-notes --title "Çırak ${GITHUB_REF_NAME#v}" dosyalar/*/*

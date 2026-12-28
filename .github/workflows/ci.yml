@@ -1,0 +1,58 @@
+name: Testler
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  sunucu:
+    name: Sunucu (${{ matrix.os }}, Python ${{ matrix.python }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: "3.10"}   # Jetson'daki sürüm
+          - {os: ubuntu-latest, python: "3.13"}
+          - {os: macos-latest, python: "3.12"}
+          - {os: windows-latest, python: "3.12"}
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: server/requirements*.txt
+      - run: pip install -r requirements-bilgisayar.txt pytest httpx
+      - run: python -m pytest -q
+      - run: python -m eval.eval --modelsiz
+
+  arayuz:
+    name: Arayüz
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: for f in clients/web/js/*.js clients/web/sw.js; do node --check "$f" || exit 1; done
+      - run: bash -n deploy/jetson/install.sh && bash -n deploy/jetson/public.sh && bash -n baslat.command
+
+  mac:
+    name: Mac uygulaması
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: clients/macos/build.sh --zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Cirak-macOS
+          path: clients/macos/build/*.zip

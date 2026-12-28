@@ -1,0 +1,13 @@
+[Unit]
+Description=Çırak ses tanıma (whisper.cpp whisper-server)
+After=network-online.target
+
+[Service]
+EnvironmentFile=%h/.config/cirak/cirak.env
+ExecStart=%h/.local/share/cirak/whisper.cpp/build/bin/whisper-server -m ${WHISPER_MODEL} -l tr \
+  --host 127.0.0.1 --port 8300 -nt -bo 1 -bs 1 -t 4 $WHISPER_EXTRA
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,40 @@
+# Hazır sahneler: bir cümle (ya da çift alkış) birden çok iş yapar.
+# Uygulamadaki Evim ekranından değiştirince senin sürümün veri klasöründeki sahneler.yaml'a yazılır; bu dosya değişmez.
+#
+#   id            kısa ve benzersiz ad
+#   ad            ekranda görünen ad
+#   cumleler      tetikleyen cümleler. Düz yazı (içinde geçerse) ya da "re:" ile düzenli ifade.
+#                 Başa söylenen uyandırma sözü kendiliğinden atılır, buraya yazmana gerek yok
+#   alkis         true ise uyandırma sözünden sonra çift alkış da başlatır
+#   ac / kapat    cihaz adları, oda adları, "ışık" (bütün ışıklar) ya da "hepsi"
+#   cihaz_zamani  hemen | sozden_sonra  (iyi geceler: önce söz söylenir, sonra ışık söner)
+#   soz           söylenecek cümleler. {hitap} ve {ad} ayarlardan dolar; boşsa cümleden düşer
+#   istemci       ekrandaki uygulamanın işi: tam_ekran, parlaklik_max, parlaklik_min, uygulamayi_kapat
+#   gecmisi_sil   sohbeti baştan başlat
+
+- id: eve-gelis
+  ad: Eve geliş
+  cumleler: ["eve geldim", "ben geldim", "evdeyim", "re:eve (geri )?(geldi|döndü)"]
+  alkis: true
+  ac: ["ışık"]
+  cihaz_zamani: hemen
+  soz: ["Hoş geldin {hitap}.", "Günün nasıl geçti?"]
+  istemci: []
+  gecmisi_sil: true
+
+- id: iyi-geceler
+  ad: İyi geceler
+  cumleler: ["iyi geceler", "ben yatıyorum", "yatmaya gidiyorum"]
+  kapat: ["hepsi"]
+  cihaz_zamani: sozden_sonra
+  soz: ["İyi geceler {hitap}, tatlı rüyalar."]
+  istemci: []
+  gecmisi_sil: true
+
+- id: film
+  ad: Film zamanı
+  cumleler: ["film zamanı", "film izleyeceğim", "film izleyeceğiz"]
+  kapat: ["ışık"]
+  cihaz_zamani: hemen
+  soz: ["Işıkları kapattım, iyi seyirler."]
+  istemci: [tam_ekran]

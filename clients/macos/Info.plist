@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key><string>tr</string>
+    <key>CFBundleName</key><string>Çırak</string>
+    <key>CFBundleDisplayName</key><string>Çırak</string>
+    <key>CFBundleIdentifier</key><string>io.github.zamandabirmuhendis.cirak</string>
+    <key>CFBundleExecutable</key><string>Cirak</string>
+    <key>CFBundleIconFile</key><string>Cirak</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>__VERSION__</string>
+    <key>CFBundleVersion</key><string>__VERSION__</string>
+    <key>LSMinimumSystemVersion</key><string>13.0</string>
+    <key>LSUIElement</key><true/>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSHumanReadableCopyright</key><string>Apache-2.0 · Çırak katkıcıları</string>
+    <key>NSMicrophoneUsageDescription</key><string>Çırak seni duyabilsin diye. Ses yalnız senin Çırak sunucuna gider; bu bilgisayar ya da evindeki cihaz.</string>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <!-- Evdeki sunucu ev ağında ya da Tailscale üzerinden düz HTTP ile sunulabilir -->
+        <key>NSAllowsArbitraryLoads</key><true/>
+        <key>NSAllowsLocalNetworking</key><true/>
+    </dict>
+    <key>NSLocalNetworkUsageDescription</key><string>Evindeki Çırak sunucusuna bağlanmak için.</string>
+</dict>
+</plist>

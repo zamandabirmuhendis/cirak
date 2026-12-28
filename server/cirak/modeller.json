@@ -1,0 +1,64 @@
+{
+  "llama_surum": "b13759",
+  "llama": {
+    "darwin-arm64": {"dosya": "llama-b13759-bin-macos-arm64.tar.gz", "mb": 17, "sha256": "9cb644957c6151059fa6879d76b39dc96ba8cb5695d1bf3eaa411ce5a2f95f30"},
+    "windows-amd64-vulkan": {"dosya": "llama-b13759-bin-win-vulkan-x64.zip", "mb": 30, "sha256": "fd87831806e9cfb0287c46d0d923fd31fc040abbc57b0e3c72177a800963d8b8"},
+    "windows-amd64": {"dosya": "llama-b13759-bin-win-cpu-x64.zip", "mb": 27, "sha256": "d19bc55b02fa0d1ed29f3b7b5330b3b710a50a1c8bc63321d8b9d47fa9530027"},
+    "windows-arm64": {"dosya": "llama-b13759-bin-win-cpu-arm64.zip", "mb": 15, "sha256": "74e0429c8b887fc3a57ed5854ea1e968f59711abb5e2ff0f3fc48fecfc9f35b4"},
+    "linux-x86_64": {"dosya": "llama-b13759-bin-ubuntu-x64.tar.gz", "mb": 24, "sha256": "4971de8851e40a2cc83d5ef77eac2f8757a36dfe4aea43cddb50bfc48c9b08f9"},
+    "linux-aarch64": {"dosya": "llama-b13759-bin-ubuntu-arm64.tar.gz", "mb": 19, "sha256": "0fc213c8cc4be416eeeec74856ef26b2f048d51cdbffe743d1067a33c9d03d41"}
+  },
+  "beyinler": [
+    {
+      "id": "qwen3-4b",
+      "ad": "Küçük beyin (Qwen3-4B)",
+      "aciklama": "Hazır, açık bir model. Çoğu bilgisayar için uygun başlangıç.",
+      "temel_model": "Qwen3-4B",
+      "temel_yapan": "Alibaba'nın Qwen ekibi",
+      "ince_ayar": "",
+      "lisans": "Apache-2.0",
+      "en_az_gb": 8,
+      "url": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "dosya": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "bayt": 2497281120,
+      "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597"
+    },
+    {
+      "id": "bilge-9b",
+      "ad": "Büyük beyin (Bilge-9B)",
+      "aciklama": "Türkçe için eğitilmiş büyük model. TÜBİTAK BİLGEM'in Bilge-9B'sinden DenizDius'un hazırladığı topluluk sürümü; resmî bir TÜBİTAK yayını değildir.",
+      "temel_model": "Bilge-9B",
+      "temel_yapan": "TÜBİTAK BİLGEM",
+      "ince_ayar": "DenizDius",
+      "lisans": "Bilge Topluluk Lisansı 1.0",
+      "atif": {"yazi": "Built with Bilge", "url": "https://bilge.gov.tr/license"},
+      "deneysel": true,
+      "en_az_gb": 12,
+      "url": "https://huggingface.co/DenizDius/Bilge-9B-Talimat-GGUF/resolve/00415c45c8b9e31cfb34a77e14b251aaa2c004f8/Bilge-9B-Talimat-Q4_K_M.gguf",
+      "dosya": "Bilge-9B-Talimat-Q4_K_M.gguf",
+      "bayt": 5531040544,
+      "sha256": "b528c1e420075f661ea73c5022f1259c202d79dc7a925f14aa44cfd9db8b9147"
+    }
+  ],
+  "kulak": {
+    "taban": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/",
+    "lisans": "MIT",
+    "dosyalar": [
+      {"dosya": "config.json", "bayt": 2370},
+      {"dosya": "tokenizer.json", "bayt": 2203239},
+      {"dosya": "vocabulary.txt", "bayt": 459861},
+      {"dosya": "model.bin", "bayt": 483546902, "sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671"}
+    ]
+  },
+  "sesler": [
+    {
+      "id": "dfki",
+      "ad": "DFKI Türkçe",
+      "aciklama": "Alman yapay zekâ merkezi DFKI'nin kayıtlarından yapılmış, açık bir ses. İnternetsiz çalışır.",
+      "lisans": "CC BY-NC-SA 4.0: kişisel kullanım serbest, ticari kullanım yasak.",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/21413ff6fd1e18dd66ab111ba5f0b111d8a7f55c/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx",
+      "bayt": 63221984,
+      "sha256": "2a1eeca0c95bbd0b941544c78f2e70403c12498f6f19a6b61c3f95aa2fed8e25"
+    }
+  ]
+}

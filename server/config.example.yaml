@@ -1,0 +1,46 @@
+# Çırak sunucu ayarları (Jetson, mini bilgisayar, ev sunucusu…).
+# Bunu config.yaml olarak kopyala ve düzenle; config.yaml git'e girmez.
+#
+# Burada yalnız makineyle ilgili şeyler durur. Adın, hitap, cihazlar, sahneler, ses ve eklentiler
+# uygulamanın içinden değişir ve storage.dir klasörüne yazılır.
+
+server:
+  tokens: []            # cihaz jetonları. Boşsa jeton sorulmaz; o zaman yalnız güvendiğin ev ağında kullan
+                        # yeni jeton: .venv/bin/python -m cirak.pair --url http://<sunucu adresi>:8100
+  remote_url: ""        # evden uzaktayken kullanılacak adres, ör. Tailscale: http://100.x.y.z:8100
+
+llm:
+  base_url: http://127.0.0.1:8000/v1   # llama-server ya da OpenAI uyumlu, JSON şeması destekleyen başka bir sunucu
+  model: local
+  temperature: 0.5      # 0: hep aynı cevap; 0.5: doğal ve değişken
+  context: 3072         # llama-server'ın -c değeri; istem buna sığacak biçimde kırpılır
+  history_turns: 3      # son kaç soru-cevap akılda tutulsun
+  session_gap_min: 30   # bu kadar dakika sessizlikten sonra yeni konuşma başlar
+  fastpath: true        # sık cihaz komutları modele gitmeden çalışsın
+
+# "Seni kim geliştirdi?" sorusunun doğru cevabı. Hangi modeli yüklediysen onu yaz; boşsa Çırak bilmediğini söyler.
+assistant:
+  base_model: ""        # ör. Qwen3-4B
+  base_model_by: ""     # ör. Alibaba (Qwen ekibi)
+  developer: ""         # modeli ince ayarlayan kişi ya da ekip; ince ayar yoksa boş bırak
+  timezone: ""          # ör. Europe/Istanbul; boşsa makinenin saati
+
+stt:
+  url: http://127.0.0.1:8300/inference   # whisper.cpp sunucusu
+
+wake:
+  end_silence: 0.7      # bu kadar saniye sessizlik = söz bitti (yavaş konuşuyorsan 1.0)
+
+tts:                    # Piper sesleri. <storage.dir>/sesler içine konan .onnx dosyaları kendiliğinden görünür
+  default_voice: cihaz  # cihaz: telefonun ya da bilgisayarın kendi sesi; piper: aşağıdaki model
+  piper_model: ""       # ör. ~/.local/share/cirak/piper/tr_TR-dfki-medium.onnx
+  piper_voices: {}      # ör. {yavas: {ad: "Yavaş ses", model: ~/sesler/tr.onnx, len: 1.2}}
+
+storage:
+  dir: data             # kişisel her şey: ayarlar, cihazlar, sahneler, hafıza, eklentiler
+
+memory:
+  recall_chats: 2       # her soruda en çok kaç eski konuşma hatırlansın
+
+routines:
+  presence_host: ""     # Tailscale'deki telefonun adı; eve geliş ve çıkış (boş = kapalı)

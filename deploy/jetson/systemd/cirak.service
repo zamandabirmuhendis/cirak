@@ -1,0 +1,13 @@
+[Unit]
+Description=Çırak asistan sunucusu (FastAPI)
+After=cirak-llm.service cirak-stt.service
+
+[Service]
+EnvironmentFile=%h/.config/cirak/cirak.env
+WorkingDirectory=%h/cirak/server
+ExecStart=%h/cirak/server/.venv/bin/uvicorn cirak.main:app --host 0.0.0.0 --port 8100
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

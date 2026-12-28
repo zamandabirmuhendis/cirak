@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Güvenlik açığı
+    url: https://github.com/zamandabirmuhendis/cirak/security/advisories/new
+    about: Herkese açık yazma, buradan özel olarak bildir.
+  - name: Kurulum ve sorun giderme
+    url: https://github.com/zamandabirmuhendis/cirak/blob/main/docs/kurulum.md#sorun-giderme
+    about: Sık karşılaşılan sorunların cevapları.

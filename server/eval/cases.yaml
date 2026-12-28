@@ -1,0 +1,51 @@
+# Çırak Türkçe test seti.
+# expect.tool: beklenen araç ("none" = araç çağrılmamalı, sadece sohbet)
+# set_plug için outlets: etkilenmesi gereken priz çıkışları, on: aç/kapa
+# add_reminder için due: "+0d 21:00" (bugün), "+1d 09:00" (yarın), "+30m" (şimdiden 30 dk sonra) ±2 dk tolerans
+# plug_status: durum sorusu, hiçbir prizin durumu DEĞİŞMEMELİ
+
+- {msg: "ışığı aç", expect: {tool: set_plug, outlets: [1], on: true}}
+- {msg: "ışığı kapat", expect: {tool: set_plug, outlets: [1], on: false}}
+- {msg: "lambayı yak", expect: {tool: set_plug, outlets: [1], on: true}}
+- {msg: "lambayı söndür", expect: {tool: set_plug, outlets: [1], on: false}}
+- {msg: "Çırak ışıkları açar mısın", expect: {tool: set_plug, outlets: [1], on: true}}
+- {msg: "ışık kapansın lütfen", expect: {tool: set_plug, outlets: [1], on: false}}
+- {msg: "priz 2'yi aç", expect: {tool: set_plug, outlets: [2], on: true}}
+- {msg: "ikinci prizi kapat", expect: {tool: set_plug, outlets: [2], on: false}}
+- {msg: "3 numaralı prizi aç", expect: {tool: set_plug, outlets: [3], on: true}}
+- {msg: "priz üçü kapat", expect: {tool: set_plug, outlets: [3], on: false}}
+- {msg: "her şeyi kapat", expect: {tool: set_plug, outlets: [1, 2, 3], on: false}}
+- {msg: "hepsini aç", expect: {tool: set_plug, outlets: [1, 2, 3], on: true}}
+- {msg: "tüm prizleri kapat", expect: {tool: set_plug, outlets: [1, 2, 3], on: false}}
+- {msg: "evdeki bütün cihazları kapat", expect: {tool: set_plug, outlets: [1, 2, 3], on: false}}
+- {msg: "uyuyorum, her şeyi kapatır mısın", expect: {tool: set_plug, outlets: [1, 2, 3], on: false}}
+- {msg: "ışık açık mı?", expect: {tool: plug_status}}
+- {msg: "hangi prizler açık?", expect: {tool: plug_status}}
+- {msg: "lamba yanıyor mu", expect: {tool: plug_status}}
+- {msg: "prizlerin durumu ne", expect: {tool: plug_status}}
+- {msg: "yarın sabah 9'da ilacımı hatırlat", expect: {tool: add_reminder, due: "+1d 09:00"}}
+- {msg: "bu akşam 21:00'de annemi aramamı hatırlat", expect: {tool: add_reminder, due: "+0d 21:00"}}
+- {msg: "yarım saat sonra çayı hatırlat", expect: {tool: add_reminder, due: "+30m"}}
+- {msg: "yarın 14:30'da toplantı var, hatırlat", expect: {tool: add_reminder, due: "+1d 14:30"}}
+- {msg: "10 dakika sonra fırını kontrol etmemi söyle", expect: {tool: add_reminder, due: "+10m"}}
+- {msg: "bir saat sonra beni uyar, çamaşırlar", expect: {tool: add_reminder, due: "+60m"}}
+- {msg: "hatırlatıcılarım neler?", expect: {tool: list_reminders}}
+- {msg: "bekleyen hatırlatmaları listele", expect: {tool: list_reminders}}
+- {msg: "yarın ne hatırlatacaksın bana", expect: {tool: list_reminders}}
+- {msg: "bugün spor yaptım", expect: {tool: log_activity, kind_contains: "spor"}}
+- {msg: "2 litre su içtim, kaydet", expect: {tool: log_activity, kind_contains: "su"}}
+- {msg: "kitap okudum not al", expect: {tool: log_activity, kind_contains: "kitap"}}
+- {msg: "merhaba", expect: {tool: none}}
+- {msg: "nasılsın?", expect: {tool: none}}
+- {msg: "sen kimsin?", expect: {tool: none}}
+- {msg: "teşekkürler", expect: {tool: none}}
+- {msg: "Türkiye'nin başkenti neresi?", expect: {tool: none, answer_contains: "Ankara"}}
+- {msg: "bana kısa bir fıkra anlat", expect: {tool: none}}
+- {msg: "fotosentez nedir, bir cümleyle anlat", expect: {tool: none}}
+- {msg: "saat kaç?", expect: {tool: none, answer_time: true}}
+- {msg: "bugün günlerden ne?", expect: {tool: none}}
+# hafıza (memory: vaka öncesi kaydedilen hatıralar)
+- {msg: "bunu hatırla: kedimin adı Pamuk", expect: {tool: remember, contains: "Pamuk"}}
+- {msg: "unutma, Wi-Fi şifresi buzdolabının üstünde yazıyor", expect: {tool: remember, contains: "buzdolab"}}
+- {msg: "kedimin adı neydi?", memory: ["Kedinin adı Pamuk."], expect: {tool: none, answer_contains: "Pamuk"}}
+- {msg: "annemin doğum günü ne zaman?", memory: ["Annesinin doğum günü 3 Mart."], expect: {tool: none, answer_contains: "Mart"}}

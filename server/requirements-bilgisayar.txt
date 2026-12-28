@@ -1,0 +1,10 @@
+# Mac ve Windows'ta tek başına çalışma (kur.py bunu kendisi kurar)
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pyyaml>=6.0
+requests>=2.31
+numpy>=1.24
+faster-whisper>=1.2,<2    # ses tanıma
+psutil>=5.9
+tinytuya>=1.15            # Tuya / Smart Life cihazlar
+tzdata; sys_platform == "win32"

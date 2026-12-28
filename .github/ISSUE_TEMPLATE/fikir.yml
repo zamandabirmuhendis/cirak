@@ -1,0 +1,22 @@
+name: Bir fikrim var
+description: Yeni bir beceri, cihaz ya da iyileştirme
+labels: [fikir]
+body:
+  - type: textarea
+    id: ihtiyac
+    attributes:
+      label: Neye ihtiyacın var?
+      description: Çözümden önce ihtiyacı anlat. "Sabahları … istiyorum ama …" gibi.
+    validations:
+      required: true
+  - type: textarea
+    id: cozum
+    attributes:
+      label: Nasıl olsun?
+      description: Aklında bir yol varsa yaz. Çırak'a söyleyeceğin örnek cümleler çok işe yarar.
+  - type: checkboxes
+    id: yardim
+    attributes:
+      label: Yardım
+      options:
+        - label: Bunu eklenti olarak yazmayı deneyebilirim

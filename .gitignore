@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+# Sunucu: kişisel ayar ve veri (örnekleri repoda: *.example.yaml)
+server/config.yaml
+server/scenes.yaml
+server/data/
+server/voices/
+server/eval/results/
+server/training/data/
+*.db
+# macOS istemcisi
+clients/macos/build/
+deploy/paket/build/
+.DS_Store
+# Modeller ve büyük dosyalar repoya girmez
+*.gguf
+*.bin
+*.safetensors
+*.wav
+*.mp3
+*.m4a
+*.zip
+# Gizli bilgiler
+.env
+*.key
+.pytest_cache/
+.claude/
+# Uygulamanın kendi görselleri girer
+!clients/web/icons/*.png
+!clients/macos/dmg/background.tiff
+!docs/gorsel/*.png

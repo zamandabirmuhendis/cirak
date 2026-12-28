@@ -1,0 +1,57 @@
+# Gerçek modeli ve gerçek sesleri indirip dener. Elle başlatılır: Actions › Gerçek deneme › Run workflow
+name: Gerçek deneme
+on:
+  workflow_dispatch:
+    inputs:
+      beyin:
+        description: Önerilen modelin kimliği (qwen3-4b, bilge-9b)
+        default: qwen3-4b
+      depo:
+        description: Ya da Hugging Face'teki bir model (yazan/model)
+        default: ""
+      sesler:
+        description: Hazır sesleri de dene
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  model:
+    name: Sohbet ve sınav
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults: {run: {working-directory: server}}
+    env:
+      BEYIN: ${{ inputs.beyin }}
+      DEPO: ${{ inputs.depo }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -q -r requirements-bilgisayar.txt
+      - run: python -m eval.gercek model --beyin "$BEYIN" --depo "$DEPO" --veri /tmp/cirak
+      - if: always()
+        run: tail -n 40 /tmp/cirak/llama.log || true
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sinav-sonucu
+          path: server/eval/results/
+
+  sesler:
+    name: Hazır sesler
+    if: inputs.sesler
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: server}}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -q -r requirements-bilgisayar.txt
+      - run: python -m eval.gercek sesler --cikti ../ses-ornekleri
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ses-ornekleri
+          path: ses-ornekleri/

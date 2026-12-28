@@ -161,10 +161,17 @@ def llama_yolu() -> Path | None:
     return bulunan or (Path(p) if (p := shutil.which("llama-server")) else None)
 
 
+def _hf_yolu(s: dict) -> Path:
+    return VERI / "modeller" / "topluluk" / s["depo"].replace("/", "__") / Path(s["dosya"]).name
+
+
 def beyin_yolu(s: dict | None = None) -> Path | None:
     s = secim() if s is None else s
     if s.get("beyin") == "kendi":
         p = Path(s.get("dosya", ""))
+        return p if p.is_file() else None
+    if s.get("beyin") == "hf":
+        p = _hf_yolu(s)
         return p if p.is_file() else None
     b = beyin(s.get("beyin", ""))
     p = VERI / "modeller" / b["dosya"] if b else None
@@ -187,6 +194,8 @@ def gerekenler(s: dict) -> list[dict]:
     b = beyin(s.get("beyin", ""))
     if b and not beyin_yolu(s):
         out.append({"ad": b["ad"], "bayt": b["bayt"], "tur": "beyin", "p": b})
+    if s.get("beyin") == "hf" and not beyin_yolu(s):
+        out.append({"ad": s["ad"], "bayt": s["bayt"], "tur": "hf", "p": s})
     if not kulak_yolu():
         out.append({"ad": "Ses tanıma (Whisper)", "bayt": sum(f["bayt"] for f in KATALOG["kulak"]["dosyalar"]), "tur": "kulak"})
     return out
@@ -361,6 +370,9 @@ class Kurulum:
             arsiv.unlink()
             if not llama_yolu():
                 raise RuntimeError("llama-server pakette bulunamadı")
+        elif i["tur"] == "hf":
+            s = i["p"]
+            indir(f"https://huggingface.co/{s['depo']}/resolve/{s['sha']}/{s['dosya']}", _hf_yolu(s), s["ozet"], s["bayt"], ilerle, dur)
         elif i["tur"] == "beyin":
             b = i["p"]
             indir(b["url"], VERI / "modeller" / b["dosya"], b["sha256"], b["bayt"], ilerle, dur)
@@ -390,7 +402,8 @@ def ozet() -> dict:
     except RuntimeError as e:
         ortak, engel = 0, str(e)
     return {"yerel": True, "kurulu": not eksik, "bellek_gb": gb, "onerilen": onerilen(gb), "secili": s.get("beyin", ""),
-            "dosya": s.get("dosya", ""), "ortak_bayt": ortak, "engel": engel, "veri": str(VERI), "durum": d,
+            "dosya": s.get("dosya", "") if s.get("beyin") == "kendi" else "",
+            "topluluk": {k: s[k] for k in ("depo", "ad", "yazan", "dosya", "lisans", "atif")} if s.get("beyin") == "hf" else None, "ortak_bayt": ortak, "engel": engel, "veri": str(VERI), "durum": d,
             "beyinler": [{**{k: b[k] for k in ("id", "ad", "aciklama", "lisans", "en_az_gb", "bayt")}, "atif": b.get("atif")}
                          for b in KATALOG["beyinler"]]}
 
@@ -402,6 +415,12 @@ def secimi_dogrula(govde: dict) -> dict:
         if p.suffix.lower() != ".gguf" or not p.is_file():
             raise ValueError("Bu yolda bir .gguf dosyası bulamadım")
         return {"beyin": "kendi", "dosya": str(p.resolve())}
+    if bid == "hf":
+        eski = secim()
+        if eski.get("beyin") == "hf" and eski["depo"] == govde.get("depo") and eski["dosya"] == govde.get("dosya") and beyin_yolu(eski):
+            return eski  # zaten inmiş; yeniden açarken internet gerekmesin
+        from . import topluluk
+        return topluluk.sec(str(govde.get("depo", "")).strip(), str(govde.get("dosya", "")))
     if not beyin(bid):
         raise ValueError("Böyle bir model yok")
     return {"beyin": bid}
@@ -410,6 +429,8 @@ def secimi_dogrula(govde: dict) -> dict:
 def kimlik() -> dict:
     """Seçili modelin doğru künyesi: asistan 'seni kim yaptı?' sorusuna buna göre cevap verir."""
     s = secim()
+    if s.get("beyin") == "hf":
+        return {"base_model": s["ad"], "base_model_by": s["yazan"], "developer": "", "base_of": s.get("temel", "")}
     b = beyin(s.get("beyin", ""))
     if b:
         return {"base_model": b["temel_model"], "base_model_by": b["temel_yapan"], "developer": b["ince_ayar"]}

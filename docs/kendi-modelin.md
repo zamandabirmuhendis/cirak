@@ -2,7 +2,17 @@
 
 Çırak'ın beyni değiştirilebilir. Üç yol var.
 
-## Hazır listedekiler
+## Uygulamadan seçmek
+
+Model seçme ekranında üç sekme var:
+
+- **Önerilen:** bizim seçtiğimiz modeller (aşağıdaki tablo).
+- **Hazır modeller:** insanların Hugging Face'te paylaştığı GGUF modelleri. Liste canlıdır; biri yeni bir Bilge ya da Türkçe model yayımlayınca burada görünür. İstersen adıyla ararsın. Yalnız lisansı serbest kullanıma açık olanlar listelenir.
+- **Kendi dosyam:** bilgisayarındaki `.gguf` dosyası.
+
+Çırak bu modelleri dağıtmaz. Sen seçince model, yayımlayanın sayfasından iner ve özeti denetlenir. Modeli yapanın adı ve lisansı ekranda durur.
+
+## Önerilenler
 
 | Model | Boyut | Bellek | Not |
 | --- | --- | --- | --- |

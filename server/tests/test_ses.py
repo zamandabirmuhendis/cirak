@@ -120,11 +120,11 @@ def test_hazir_ses_tek_istekle_konusur(istemci, bos, pip, sunucu, monkeypatch):
     adres, _ = sunucu(lambda m, yol, g, b: (200, AYAR) if yol.endswith(".json") else (200, MODEL))
     h = {**ses.HAZIR[0], "url": adres + "/a.onnx", "bayt": len(MODEL), "sha256": hashlib.sha256(MODEL).hexdigest()}
     monkeypatch.setattr(ses, "HAZIR", [h])
-    assert istemci.get("/sesler").json()["hazir"][0]["var"] is False
-    assert istemci.post("/sesler/hazir/dfki").status_code == 200
+    assert istemci.get("/sesler").json()["hazir"][0]["ses"] == ""
+    assert istemci.post("/sesler/hazir/antalia").status_code == 200
     o = bitene_kadar(istemci)
-    assert o["is"]["hata"] == "" and o["is"]["bitti"] == "dfki-turkce" and o["hazir"][0]["var"] is True
-    assert istemci.get("/tts", params={"text": "Merhaba", "voice": "dfki-turkce"}).content[:4] == b"RIFF"
+    assert o["is"]["hata"] == "" and o["is"]["bitti"] == "antalia" and o["hazir"][0]["ses"] == "antalia"
+    assert istemci.get("/tts", params={"text": "Merhaba", "voice": "antalia"}).content[:4] == b"RIFF"
     assert not list((bos / "sesler").glob("*.gelen*"))
     assert istemci.post("/sesler/hazir/yok").status_code == 404
 
@@ -132,7 +132,7 @@ def test_hazir_ses_tek_istekle_konusur(istemci, bos, pip, sunucu, monkeypatch):
 def test_bozuk_inen_ses_eklenmez(istemci, motorlu, sunucu, monkeypatch):
     adres, _ = sunucu(lambda m, yol, g, b: (200, AYAR) if yol.endswith(".json") else (200, MODEL))
     monkeypatch.setattr(ses, "HAZIR", [{**ses.HAZIR[0], "url": adres + "/a.onnx", "bayt": len(MODEL), "sha256": "0" * 64}])
-    istemci.post("/sesler/hazir/dfki")
+    istemci.post("/sesler/hazir/antalia")
     o = bitene_kadar(istemci)
     assert "bozuk indi" in o["is"]["hata"] and len(o["sesler"]) == 1
 
@@ -167,3 +167,10 @@ def test_bilge_dogru_tanitilir(monkeypatch):
     assert "TÜBİTAK BİLGEM geliştirdi" in cevap and "ince ayarını DenizDius yaptı" in cevap
     assert yerel.onerilen(32) != "bilge-9b"  # denenmeden önerilmez
     json.dumps(b)
+
+
+def test_hazir_ses_listesi_eksiksiz():
+    assert len({h["id"] for h in ses.HAZIR}) == len(ses.HAZIR) >= 4
+    for h in ses.HAZIR:
+        assert len(h["sha256"]) == 64 and h["url"].startswith(h["sayfa"] + "/resolve/") and h["url"].endswith(".onnx") and h["lisans"] and h["aciklama"]
+        assert "/resolve/main/" not in h["url"]  # sayfa sonradan değişirse başka dosya inmesin

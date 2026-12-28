@@ -93,7 +93,9 @@ def _istek(gecmis, soz, now, akis: bool, yalniz_cevap=False) -> dict:
     msgs = sigdir([{"role": "system", "content": sistem}, *gecmis, {"role": "user", "content": f"{bas}\n{soz}"}])
     return {"model": cfg.get("model", "local"), "messages": msgs, "temperature": cfg.get("temperature", 0.5), "max_tokens": CEVAP_TOKEN,
             "stream": akis, "cache_prompt": True, "response_format": {
-                "type": "json_schema", "json_schema": {"name": "cirak", "schema": sema["anyOf"][0] if yalniz_cevap else sema}}}
+                "type": "json_schema", "json_schema": {"name": "cirak", "schema": sema["anyOf"][0] if yalniz_cevap else sema}},
+            # düşünerek cevaplayan modeller de doğrudan cevap versin; yalnız kendi açtığımız llama-server'a söylenir
+            **({"chat_template_kwargs": {"enable_thinking": False}} if YEREL else {})}
 
 
 # ---------------- modelin bilinen hatalarını düzeltme ----------------

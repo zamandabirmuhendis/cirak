@@ -32,6 +32,7 @@ export async function sesEkle() {
     }
   }
 
+  /** Hazır seslerin her biri bir satırdır; inmiş olan yeniden inmeden seçilir. */
   function hazir(x) {
     const yer = h("div.ses-is"), hata = h("p.form-hata", {role: "alert"});
     const git = async (baslat) => {
@@ -42,9 +43,11 @@ export async function sesEkle() {
         if (is.bitti) { d.close(); await kullan(is.bitti); } else await tazele();
       } catch (e) { hata.textContent = e.message; yer.replaceChildren(dugme("Yeniden dene")); }
     };
-    const dugme = (yazi) => h("button.ana", {type: "button", onclick: () => git(true)}, yazi);
-    yer.replaceChildren(x.var ? h("p", "Bu ses ekli.") : dugme(`İndir ve dinle (${x.mb} MB)`));
-    return {oge: h("section.kart.ses-yol", h("h3", "Hazır bir ses kullan"), h("p", `${x.ad}. ${x.aciklama}`), h("small", "Lisansı " + x.lisans), hata, yer), git};
+    const dugme = (yazi) => h("button.sade", {type: "button", onclick: () => git(true)}, yazi);
+    const secili = x.ses && D.ayarlar.ses === x.ses;
+    yer.replaceChildren(!x.ses ? dugme(`İndir ve dinle (${x.mb} MB)`) : secili ? h("p", "Şu an bu sesle konuşuyorum.")
+      : h("button.sade", {type: "button", onclick: async () => { d.close(); await dene(() => kullan(x.ses, "Artık bu sesle konuşuyorum.")); }}, "Bu sesi kullan"));
+    return {id: x.id, git, oge: h("li.hazir-ses", h("div", h("b", x.ad), h("p", x.aciklama), h("small", "Lisansı ", x.lisans, " ", h("a", {href: x.sayfa, target: "_blank", rel: "noopener"}, "Sayfası")), hata), yer)};
   }
 
   function dosyadan(o) {
@@ -77,7 +80,7 @@ export async function sesEkle() {
     D.sesler = o.sesler; yay("sesler");
     const hazirlar = o.hazir.map(hazir);
     govde.replaceChildren(...[
-      ...hazirlar.map((x) => x.oge),
+      h("section.kart.ses-yol", h("h3", "Hazır bir ses kullan"), h("ul.hazir-sesler", hazirlar.map((x) => x.oge))),
       dosyadan(o),
       h("section.kart.ses-yol", h("h3", "Kendi sesimi yapacağım"), h("p", "Kısa bir kayıttan konuşan bir ses çıkarabilirsin. Ücretsizdir, bir gece sürer. ",
         h("a", {href: BELGE, target: "_blank", rel: "noopener"}, "Adım adım anlatım"))),
@@ -86,7 +89,7 @@ export async function sesEkle() {
           if (await onayla("Ses silinsin mi?", `“${x.ad}” bu Çırak'tan silinir. Kendi dosyaların durur.`)) dene(async () => ciz(await istek("/sesler/" + x.id, {yontem: "DELETE"})), "Sildim.");
         }}, "Sil"))))),
     ].filter(Boolean));
-    if (o.is.asama === "suruyor") hazirlar[0]?.git(false);  // pencere kapanıp açıldıysa süren indirme kaldığı yerden görünür
+    if (o.is.asama === "suruyor") (hazirlar.find((x) => x.id === o.is.hazir) ?? hazirlar[0])?.git(false);  // pencere kapanıp açıldıysa süren indirme kaldığı yerden görünür
   }
   if (!await dene(tazele)) d.close();
 }

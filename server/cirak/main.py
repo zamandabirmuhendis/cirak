@@ -22,7 +22,7 @@ from .config import CONFIG, ROOT, YEREL, bolum
 from .devices import ev
 
 if YEREL:
-    from . import yerel
+    from . import topluluk, yerel
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
 log = logging.getLogger("cirak")
@@ -86,6 +86,11 @@ async def basliklar(request: Request, call_next):
 @app.exception_handler(ValueError)
 async def deger_hatasi(request, e):
     return JSONResponse({"error": str(e)}, status_code=400)
+
+
+@app.exception_handler(RuntimeError)
+async def olmadi_hatasi(request, e):
+    return JSONResponse({"error": str(e)}, status_code=502)
 
 
 @app.exception_handler(KeyError)
@@ -157,12 +162,21 @@ if YEREL:
 
     @app.post("/kurulum")
     async def kurulum_baslat(request: Request):
-        s = yerel.secimi_dogrula(await govde(request))
+        s = await asyncio.to_thread(yerel.secimi_dogrula, await govde(request))
         try:
             yerel.KURULUM.baslat(s)
         except RuntimeError as e:
             return JSONResponse({"error": str(e)}, status_code=409)
         return {"ok": True}
+
+    @app.get("/modeller")
+    def modeller(grup: str = "", ara: str = ""):
+        """Hugging Face'teki hazır modeller. grup: bilge | qwen | turkce; ara: serbest arama."""
+        return topluluk.ara(grup, ara)
+
+    @app.get("/modeller/{yazan}/{ad}")
+    def model_ayrinti(yazan: str, ad: str):
+        return topluluk.ayrinti(f"{yazan}/{ad}")
 
     @app.post("/kapat")
     def kapat():

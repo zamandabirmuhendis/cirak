@@ -10,9 +10,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) örneğine, sür
 
 - Mac (`.dmg`) ve Windows (`.exe`) kurulum dosyaları; Python kurmak gerekmez.
 - Karşılama ekranı ve tanıtım turu.
-- Uygulamadan ses ekleme ve kendi sesini eğitme defteri.
+- Dört hazır Türkçe ses, uygulamadan ses ekleme ve kendi sesini eğitme defteri.
 - Sahnelere müzik ya da ses dosyası.
-- Model seçimi: Qwen3-4B, Bilge-9B ya da bilgisayarındaki bir `.gguf` dosyası.
+- Model seçimi: önerilenler, Hugging Face'teki hazır modeller ya da bilgisayarındaki bir `.gguf` dosyası.
 - Kişiselleştirme: asistanın adı, hitap, konuşma tarzı, ses, renk, uyandırma sözü, sabah özeti.
 - Eğitim istemeyen uyandırma sözü: Ayarlar'dan istediğin söze çevrilir.
 - Uygulamadan cihaz ekleme: Tuya / Smart Life, Home Assistant, web adresi, deneme cihazı.

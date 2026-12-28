@@ -5,7 +5,7 @@
 | Yol | Ne gerekir |
 | --- | --- |
 | Cihazının kendi sesi | Hiçbir şey. İlk açılışta bu ses konuşur. |
-| Hazır Türkçe ses | Tek düğme. Yaklaşık 100 MB iner. |
+| Hazır Türkçe sesler | Dört ses var; tek düğmeyle iner. |
 | Bulduğun bir ses dosyası | İki dosya: `ad.onnx` ve `ad.onnx.json` |
 | Kendi sesin | Kısa bir kayıt, ücretsiz bir Kaggle hesabı ve bir gece |
 
@@ -13,7 +13,17 @@
 
 Mac'te, Windows'ta ve telefonda aynıdır: **Ayarlar › Ses › Ses ekle**.
 
-- **Hazır bir ses kullan:** **İndir ve dinle** de. Ses iner, Çırak hemen onunla konuşur.
+- **Hazır bir ses kullan:** beğendiğinin yanında **İndir ve dinle** de. Ses iner, Çırak hemen onunla konuşur. İndirdiklerin arasında istediğin zaman geçersin.
+
+| Ses | | Lisans |
+| --- | --- | --- |
+| [Antalia](https://huggingface.co/ozgurguler/piper-tr-antalia-medium) | Kadın. Rıza vermiş bir seslendirmecinin kayıtlarından. | CC BY 4.0, ticari kullanım serbest |
+| [Cem](https://huggingface.co/dcx514ai/piper-tr-turkish-tts-high) | Erkek. Ses sahibi sayfasında yazmıyor. | MIT |
+| [İlkiz](https://huggingface.co/ilkeraktuna/piper-tts-tr-ilkiz-medium) | Kadın. Ses sahibi sayfasında yazmıyor. | MIT |
+| [DFKI](https://huggingface.co/rhasspy/piper-voices/tree/main/tr/tr_TR/dfki/medium) | Açık araştırma kayıtlarından. | CC BY-NC-SA 4.0, ticari kullanım yasak |
+
+Güzel bir Türkçe ses yayımladıysan ve sahibinin izni belliyse [kayıt aç](https://github.com/zamandabirmuhendis/cirak/issues/new/choose), listeye ekleyelim.
+
 - **Kendi ses dosyamı ekle:** iki dosyayı birlikte seç, sese bir ad ver ve **Ekle ve dinle** de.
 
 İlk seste, sesleri okuyan küçük bir program da kendiliğinden iner (35 MB). Bu bir kez olur.
@@ -40,5 +50,5 @@ Tahminimiz ilk bölüm için 1–2 saat, eğitim için 8–10 saat. Kaggle bir �
 ## İzin ve lisans
 
 - Yalnız kendi sesini ya da açık izin aldığın birinin sesini kullan. Ünlü birinin ya da bir oyuncunun sesini izinsiz kopyalama.
-- Hazır Türkçe ses ve defterin başlangıcı aynı sestir: `dfki`. O sesin lisansı (CC BY-NC-SA 4.0) ticari kullanıma kapalıdır. Çıkan ses de kişisel kullanım içindir.
+- Eğitim defteri `dfki` sesinden başlar. O sesin lisansı (CC BY-NC-SA 4.0) ticari kullanıma kapalıdır. Çıkan ses de kişisel kullanım içindir.
 - Ses motoru Piper'ın lisansı GPL-3.0'dır. Çırak'ın parçası değildir, sen isteyince ayrı iner.

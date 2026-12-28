@@ -86,11 +86,11 @@ function beyinCiz() {
   sonBeyin = D.beyin + (B.k?.durum.asama ?? "");
   if (!D.yerel) { ic.replaceChildren(satir({hazir: "Hazır", aciliyor: "Açılıyor"}[D.beyin] ?? "Cevap vermiyor", "Model sunucunda çalışıyor; oradan değiştirilir.", null)); return; }
   if (!B.k) { ic.replaceChildren(h("p.aciklama", "Bakıyorum…")); beyinBak(); return; }
-  const ad = B.k.secili === "kendi" ? B.k.dosya.split(/[\\/]/).pop() : B.k.beyinler.find((b) => b.id === B.k.secili)?.ad;
+  const ad = B.k.secili === "kendi" ? B.k.dosya.split(/[\\/]/).pop() : B.k.topluluk ? B.k.topluluk.ad : B.k.beyinler.find((b) => b.id === B.k.secili)?.ad;
   const parca = [];
   if (kuruluyor() || ["hata", "aciliyor"].includes(B.k.durum.asama)) parca.push(ilerleme());
   else if (B.k.kurulu) parca.push(satir(ad, D.beyin === "hazir" ? "Hazır" : "Kapalı", null));
-  const atif = B.k.kurulu && B.k.beyinler.find((b) => b.id === B.k.secili)?.atif;
+  const atif = B.k.kurulu && (B.k.topluluk ?? B.k.beyinler.find((b) => b.id === B.k.secili))?.atif;
   if (atif) parca.push(h("p.aciklama", atif.yazi + " — ", h("a", {href: atif.url, target: "_blank", rel: "noopener"}, atif.url.replace("https://", ""))));
   if (!kuruluyor()) parca.push(B.k.kurulu ? h("details", h("summary", "Modeli değiştir"), modelSecimi(null, "İndir ve geç")) : modelSecimi());
   parca.push(h("p.aciklama.yol", "Dosyaların yeri: ", h("code", B.k.veri)));

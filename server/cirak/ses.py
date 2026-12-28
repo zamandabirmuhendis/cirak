@@ -31,7 +31,7 @@ CIHAZ = {"id": "cihaz", "ad": "Bu cihazın kendi sesi"}
 MOTOR_MB = 35
 HAZIR = json.loads((Path(__file__).parent / "modeller.json").read_text(encoding="utf-8"))["sesler"]
 EN_BUYUK = 400_000_000
-BOS = {"asama": "", "yazi": "", "inen": 0, "toplam": 0, "hata": "", "bitti": ""}
+BOS = {"asama": "", "yazi": "", "inen": 0, "toplam": 0, "hata": "", "bitti": "", "hazir": ""}
 IS = dict(BOS)                          # süren indirme. asama: "" | suruyor | hata; bitti: yeni eklenen sesin kimliği
 _yuklu: dict = {}
 _kilit = threading.RLock()
@@ -68,9 +68,9 @@ def liste() -> list[dict]:
 def ozet() -> dict:
     """Ayarlar'daki ses ekleme penceresinin gösterdiği her şey."""
     eklenen = {k: v for k, v in _sesler().items() if v.get("silinir")}
-    var, motor = {_ayar(v["model"]).get("cirak_hazir") for v in eklenen.values()}, motor_var()
+    var, motor = {_ayar(v["model"]).get("cirak_hazir"): k for k, v in eklenen.items()}, motor_var()
     return {"motor": {"var": motor, "mb": MOTOR_MB}, "is": dict(IS), "sesler": liste(), "klasor": str(KLASOR),
-            "hazir": [{**{a: h[a] for a in ("id", "ad", "aciklama", "lisans")}, "var": h["id"] in var,
+            "hazir": [{**{a: h[a] for a in ("id", "ad", "aciklama", "lisans", "sayfa")}, "ses": var.get(h["id"], ""),
                        "mb": round(h["bayt"] / 1e6) + (0 if motor else MOTOR_MB)} for h in HAZIR],
             "eklenen": [{"id": k, "ad": v["ad"], "mb": round(v["model"].stat().st_size / 1e6)} for k, v in eklenen.items()]}
 
@@ -201,7 +201,7 @@ def _hazir_indir(h: dict):
     from .yerel import indir
     if not motor_var():
         _motor_kur()
-    IS.update(yazi="Ses iniyor", toplam=h["bayt"])
+    IS.update(yazi="Ses iniyor", toplam=h["bayt"], hazir=h["id"])
     r = requests.get(h["url"] + ".json", timeout=30)
     r.raise_for_status()
     gecici = KLASOR / f"{h['id']}.gelen"

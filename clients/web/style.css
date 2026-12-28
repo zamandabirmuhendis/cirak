@@ -254,6 +254,10 @@ body.los::after { content: ""; position: fixed; inset: 0; background: #000; opac
 .saat, .kaydirma { display: flex; align-items: center; gap: .625rem; flex: none; }
 .model-secimi { display: grid; gap: 1rem; }
 .model-secimi .alt { color: var(--murekkep); }
+.model-ic { display: grid; gap: .75rem; }
+.model-liste .secenekler { max-height: 22rem; overflow-y: auto; padding: 2px; }
+.model-ayrinti { display: grid; gap: .5rem; padding: .625rem .25rem .25rem 2.25rem; }
+.model-ayrinti select { width: 100%; }
 .ilerleme { display: flex; align-items: center; gap: 1rem; }
 .ilerleme > div { flex: 1; display: grid; gap: .3125rem; min-width: 0; }
 .ilerleme-yazi { font-variant-numeric: tabular-nums; }
@@ -327,6 +331,11 @@ progress:indeterminate { animation: bekle 1.4s infinite; background: var(--ana);
 /* ---------- ses ekleme ---------- */
 .ses-form { display: grid; gap: 1rem; }
 .ses-yol { display: grid; gap: .5rem; }
+.hazir-sesler { display: grid; }
+.hazir-ses { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .75rem 0; border-top: 1px solid var(--cizgi); }
+.hazir-ses:first-child { border-top: 0; }
+.hazir-ses > div:first-child { flex: 1 1 16rem; display: grid; gap: .125rem; }
+.hazir-ses .ses-is { margin: 0; min-width: 11rem; justify-items: end; }
 .ses-is { display: grid; gap: .5rem; justify-items: start; margin-top: .25rem; }
 .ses-is progress { width: 100%; }
 .ses-liste { display: grid; gap: .5rem; }

@@ -52,10 +52,41 @@
   },
   "sesler": [
     {
+      "id": "antalia",
+      "ad": "Antalia",
+      "aciklama": "Kadın sesi. Rıza vermiş profesyonel bir seslendirmecinin kayıtlarından yapıldı.",
+      "lisans": "CC BY 4.0: ticari kullanım da serbest, kaynağı yazılır.",
+      "sayfa": "https://huggingface.co/ozgurguler/piper-tr-antalia-medium",
+      "url": "https://huggingface.co/ozgurguler/piper-tr-antalia-medium/resolve/22b2a016887632416c2a5fb2de515c3957077e47/tr_TR-antalia-medium.onnx",
+      "bayt": 63516050,
+      "sha256": "8da26b23b8855ce9fcd600a8756dc2cbeed6f9014e899d90df637c899e03cdf4"
+    },
+    {
+      "id": "cem",
+      "ad": "Cem",
+      "aciklama": "Erkek sesi. Kimin sesi olduğu sayfasında yazmıyor.",
+      "lisans": "MIT",
+      "sayfa": "https://huggingface.co/dcx514ai/piper-tr-turkish-tts-high",
+      "url": "https://huggingface.co/dcx514ai/piper-tr-turkish-tts-high/resolve/3e5aedb158846c9fd8f1f0f11d160b800e90328f/last.onnx",
+      "bayt": 84909623,
+      "sha256": "c4090e21a40edddb604eb7bc1083231970a90f24cbee5b0c75c819934c5fd7f4"
+    },
+    {
+      "id": "ilkiz",
+      "ad": "İlkiz",
+      "aciklama": "Kadın sesi. Kimin sesi olduğu sayfasında yazmıyor.",
+      "lisans": "MIT",
+      "sayfa": "https://huggingface.co/ilkeraktuna/piper-tts-tr-ilkiz-medium",
+      "url": "https://huggingface.co/ilkeraktuna/piper-tts-tr-ilkiz-medium/resolve/ecf42bcc271974d000542f5868d81bbcf4e4ec0f/ilkiz.onnx",
+      "bayt": 63516174,
+      "sha256": "c8dbe6ea87210f2a4132efd53aaf6d548f187c756ca656dd7a20e8b251dd14c7"
+    },
+    {
       "id": "dfki",
-      "ad": "DFKI Türkçe",
-      "aciklama": "Alman yapay zekâ merkezi DFKI'nin kayıtlarından yapılmış, açık bir ses. İnternetsiz çalışır.",
+      "ad": "DFKI",
+      "aciklama": "Alman yapay zekâ merkezi DFKI'nin açık kayıtlarından yapıldı.",
       "lisans": "CC BY-NC-SA 4.0: kişisel kullanım serbest, ticari kullanım yasak.",
+      "sayfa": "https://huggingface.co/rhasspy/piper-voices",
       "url": "https://huggingface.co/rhasspy/piper-voices/resolve/21413ff6fd1e18dd66ab111ba5f0b111d8a7f55c/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx",
       "bayt": 63221984,
       "sha256": "2a1eeca0c95bbd0b941544c78f2e70403c12498f6f19a6b61c3f95aa2fed8e25"

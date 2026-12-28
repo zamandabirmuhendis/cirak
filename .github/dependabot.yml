@@ -1,8 +1,12 @@
+# Güncellemeler ayda bir, tek istekte toplanır.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: {interval: monthly}
+    groups: {hepsi: {patterns: ["*"]}}
   - package-ecosystem: pip
     directory: /server
     schedule: {interval: monthly}
+    versioning-strategy: increase-if-necessary
+    groups: {hepsi: {patterns: ["*"]}}

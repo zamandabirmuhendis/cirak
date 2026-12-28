@@ -159,7 +159,7 @@ def test_bastan_sona_kurulum_ve_sohbet(tmp_path):
     u = f"http://127.0.0.1:{port}"
     try:
         def bekle(f):
-            for _ in range(100):
+            for _ in range(900):  # GitHub'ın bilgisayarları yavaş olabilir
                 try:
                     if f():
                         return

@@ -28,6 +28,10 @@ def kunye(ad: str) -> tuple[str, str]:
     if not (model and yapan):
         return ("Hangi dil modeliyle çalıştığını bilmiyorsun; sorulursa bilmediğini söyle.",
                 "Kendi yüklediğin bir dil modeliyle çalışıyorum, onu kimin yaptığını bilmiyorum.")
+    if "base_of" in k:  # Hugging Face'ten seçilmiş: kimin geliştirdiğini değil, kimin yayımladığını biliyoruz
+        temel = f" Temeli {k['base_of']}." if k["base_of"] else ""
+        return (f"Dil modelin {model}; onu Hugging Face'te {yapan} yayımladı.{temel}",
+                f"Dil modelim {model}, onu Hugging Face'te {yapan} yayımladı.{temel} Ben de onunla senin için çalışan {ad}.")
     if ince:
         return (f"Dil modelin {model}; onu {yapan} geliştirdi, ince ayarını {ince} yaptı.",
                 f"Dil modelim {model}. Onu {yapan} geliştirdi, ince ayarını {ince} yaptı. Ben de onunla senin için çalışan {ad}.")

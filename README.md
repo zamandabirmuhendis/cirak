@@ -62,7 +62,7 @@ Betik sonunda bir eşleştirme bağlantısı yazdırır. Bağlantıyı telefonun
 
 - **Ayarlardan:** adı, sana hitabı, konuşma tarzı, sesi, rengi, uyandırma sözü, sabah özeti.
 - **Kendi sesinle:** ses dosyanı uygulamadan eklersin. Kendi sesini yapmak istersen: [docs/kendi-sesin.md](docs/kendi-sesin.md).
-- **Kendi modelinle:** hazır listeden ya da bilgisayarındaki `.gguf` dosyalarından seçersin. Kendin eğitmek istersen: [docs/kendi-modelin.md](docs/kendi-modelin.md).
+- **Kendi modelinle:** önerilenlerden, insanların Hugging Face'te paylaştığı modellerden ya da kendi `.gguf` dosyalarından seçersin. Kendin eğitmek istersen: [docs/kendi-modelin.md](docs/kendi-modelin.md).
 - **Eklentiyle:** aşağıdaki dosya çalışan bir eklentidir.
 
 ```python
@@ -83,6 +83,7 @@ Devamı: [Eklenti yazma](docs/eklenti-yazma.md) · [Yeni cihaz markası ekleme](
 Ses, yazı ve hafıza senin makinende işlenir ve orada kalır. Çırak yalnız şu durumlarda internete çıkar:
 
 - ilk kurulumda modeli, sonra istersen ses motorunu indirirken,
+- model seçerken Hazır modeller sekmesini açtığında (Hugging Face'teki liste gelir),
 - internet isteyen bir eklentiyi sen açtığında (hava durumu eklentisi şehrini open-meteo.com'a sorar; kapalı gelir),
 - evden uzakta kullanmayı sen kurduğunda.
 

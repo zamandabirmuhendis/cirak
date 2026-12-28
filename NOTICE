@@ -22,6 +22,9 @@ lisans metinleri paketteki python klasöründedir.
 - piper-tts: GPL-3.0. Çırak'ın parçası değildir ve kurulum dosyalarına girmez. Kullanıcı ses eklemek isterse ayrı iner;
   Jetson kurulum betiği de ayrı paket olarak kurar.
 - Piper sesi tr_TR-dfki-medium: ticari kullanıma kapalıdır (CC BY-NC-SA 4.0). Yayın ya da ticari iş için başka bir ses seç.
+- Hazır sesler kullanıcı seçince iner, Çırak onları dağıtmaz: Antalia (CC BY 4.0, ozgurguler; veri: cloud0day3/antalia-voice-corpus),
+  Cem (MIT, dcx514ai), İlkiz (MIT, ilkeraktuna), DFKI (CC BY-NC-SA 4.0, rhasspy/piper-voices).
+- Hazır modeller sekmesindeki dil modelleri yayımlayanın lisansıyla, onun Hugging Face sayfasından iner.
 - Hava durumu eklentisi Open-Meteo.com verisini kullanır (CC BY 4.0). Ücretsiz servisi ticari olmayan kullanım içindir.
 
 "TÜBİTAK", "Bilge", "Tuya", "Smart Life", "Home Assistant", "Jetson" ve öteki adlar sahiplerinindir. Çırak bu kurumlarla bağlantılı değildir.

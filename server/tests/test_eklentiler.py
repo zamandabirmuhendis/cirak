@@ -79,3 +79,11 @@ def test_kendi_eklentin(istemci, model):
 def test_olmayan_eklenti(istemci):
     assert istemci.put("/eklentiler/yok", json={"acik": True}).status_code == 404
     assert "yok" not in ayarlar.al("eklentiler")
+
+
+@pytest.mark.parametrize("soz, cevap", [
+    ("on yedi artı yirmi dört kaç?", "41 eder."), ("yüz yirmi beş çarpı kırk sekiz kaç eder", "6.000 eder."),
+    ("iki bin yüz eksi doksan dokuz kaç?", "2.001 eder."), ("çırak, on beş bölü dört kaç?", "3,75 eder."), ("yirmi artı üç çarpı iki kaç", "26 eder."),
+    ("bir artı bir daha var mı", None), ("altı üstü bir çay kaç lira", None)])
+def test_yaziyla_hesap(soz, cevap):
+    assert eklenti.cevapla(soz) == cevap

@@ -186,7 +186,7 @@ _BAS = re.compile(r'^\s*\{\s*"cevap"\s*:\s*"')
 def _oku(istek: dict, olcum: dict):
     """Modelin akışını okur; "cevap" metnini geldikçe yield eder, sonunda (ham JSON, söylenen metin) döner."""
     ham, soylenen, kacis, bitti, icinde = "", "", False, False, None
-    with http.post(ADRES + "/chat/completions", json=istek, stream=True, timeout=180) as r:
+    with http.post(ADRES + "/chat/completions", json=istek, stream=True, timeout=600 if YEREL else 180) as r:
         r.raise_for_status()
         for satir in r.iter_lines():
             satir = satir.decode("utf-8") if satir else ""

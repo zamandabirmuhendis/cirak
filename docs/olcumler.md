@@ -14,9 +14,29 @@ Apple M2, 8 GB. whisper.cpp, `large-v3-turbo-q5_0`. Ses, Mac'in "Yelda" sesiyle 
 
 Bilgisayarda hazır gelen küçük ses modeli (`faster-whisper-small`) ayrıca ölçülecek.
 
-## Kuralla çözülen komutlar (0.5, 28 Aralık 2026)
+## Türkçe sınav (0.5, 28 Aralık 2026)
 
-Sınavdaki 44 cümlenin 23'ü modele gitmeden çözülür. 23'ünün 23'ü geçti. Kalan 21'i model gerektirir ve hazır modelle henüz ölçülmedi.
+44 günlük cümle: ışık, hatırlatma, not, hafıza, kısa sohbet. 23'ü modele gitmeden kuralla çözülür.
+
+| Model | Doğru | Nerede |
+| --- | --- | --- |
+| Qwen3-4B (Q4_K_M) | 43 / 44 | GitHub'ın ekran kartsız, 2 çekirdekli bilgisayarı |
+
+- Yanıldığı cümle: "kitap okudum not al". Kaydetti ama türünü yanlış yazdı.
+- Bu, kendi hazırladığımız bir sınavdır; genel başarı oranı değildir. Cümleler eğitim verisine girmez.
+- Sınav, işin doğru yapılıp yapılmadığına bakar; sohbetin güzelliğini ölçmez. Bu küçük model hikâye ve fıkrada zorlanıyor.
+- O bilgisayarda model saniyede 2–3 parça yazabildi. Ekran kartı olan bir bilgisayarda hız henüz ölçülmedi.
+
+## Hazır sesler (0.5, 28 Aralık 2026)
+
+Aynı bilgisayarda, yaklaşık 7 saniyelik bir cümleyi üretme süresi.
+
+| Ses | Süre |
+| --- | --- |
+| Antalia | 0,56 sn |
+| İlkiz | 0,62 sn |
+| DFKI | 0,64 sn |
+| Cem | 1,99 sn |
 
 ## Jetson Orin Nano 8 GB (0.3, 16 Aralık 2026)
 

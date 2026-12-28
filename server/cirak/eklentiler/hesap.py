@@ -13,6 +13,27 @@ SOZ = [(r"\s*(?:çarpı|kere|kez)\s*", "*"), (r"\s*bölü\s*", "/"), (r"\s*artı
 SAYI = r"\d+(?:\.\d{3})*(?:,\d+)?"
 
 
+BIRLER = {"sıfır": 0, "bir": 1, "iki": 2, "üç": 3, "dört": 4, "beş": 5, "altı": 6, "yedi": 7, "sekiz": 8, "dokuz": 9, "on": 10, "yirmi": 20,
+          "otuz": 30, "kırk": 40, "elli": 50, "altmış": 60, "yetmiş": 70, "seksen": 80, "doksan": 90}
+KATLAR = {"yüz": 100, "bin": 1000, "milyon": 1_000_000}
+_S = "|".join(sorted([*BIRLER, *KATLAR], key=len, reverse=True))
+YAZIYLA = rf"(?:{_S})(?: ?(?:{_S}))*"
+ISLEMLER = r"çarpı|kere|kez|bölü|artı|eksi"
+
+
+def _yazidan(s: str) -> int:
+    """"iki bin yüz kırk sekiz" → 2148"""
+    toplam = ara = 0
+    for k in re.findall(_S, s):
+        if k in BIRLER:
+            ara += BIRLER[k]
+        elif k == "yüz":
+            ara = (ara or 1) * 100
+        else:
+            toplam, ara = toplam + (ara or 1) * KATLAR[k], 0
+    return toplam + ara
+
+
 def _sayi(s: str) -> float:
     return float(s.replace(".", "").replace(",", "."))
 
@@ -54,3 +75,11 @@ def islem(m):
         return "Sıfıra bölünmez."
     except (ValueError, SyntaxError, OverflowError):
         return None
+
+
+@e.kalip(rf"^(?:(?!(?:{_S})\b)\w+,? )?({YAZIYLA}(?: (?:{ISLEMLER}) {YAZIYLA})+) (?:kaç|ne|eder)")
+def yaziyla_islem(m):
+    """"on yedi artı yirmi dört kaç?": rakama çevirip aynı yoldan hesaplar"""
+    s = re.sub(rf"\b{YAZIYLA}\b", lambda k: str(_yazidan(k[0])), m[1])
+    k = re.match(rf"({SAYI}(?:\s*(?:{ISLEMLER})\s*{SAYI})+)", s)
+    return islem(k) if k and k.end() == len(s) else None

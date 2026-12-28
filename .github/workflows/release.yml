@@ -14,6 +14,7 @@ jobs:
   mac:
     name: Mac (.dmg)
     runs-on: macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -25,6 +26,19 @@ jobs:
       - run: pip install uv dmgbuild
       - run: python deploy/paket/topla.py
       - run: PAKET="$PWD/deploy/paket/build/cirak" clients/macos/build.sh --release
+      - name: Aç, çalıştır, kapat
+        run: |
+          hdiutil attach clients/macos/build/*.dmg -mountpoint /tmp/dmg -nobrowse -quiet
+          cp -R /tmp/dmg/*.app /tmp/Deneme.app
+          codesign --verify --deep --strict /tmp/Deneme.app
+          /tmp/Deneme.app/Contents/MacOS/Cirak & UYG=$!
+          for i in $(seq 60); do curl -sf http://127.0.0.1:8100/health && break; sleep 1; done
+          curl -sf http://127.0.0.1:8100/health | grep -q '"yerel":true'
+          kill $UYG; sleep 12
+          if curl -sf -m 2 http://127.0.0.1:8100/health; then echo "Uygulama kapandı ama sunucusu kaldı"; exit 1; fi
+      - name: Olmadıysa kayıtlar
+        if: failure()
+        run: cat ~/Library/Application\ Support/Çırak/*.log || true
       - uses: actions/upload-artifact@v7
         with:
           name: Cirak-Mac
@@ -33,6 +47,7 @@ jobs:
   windows:
     name: Windows (.exe)
     runs-on: windows-latest
+    timeout-minutes: 30
     env:
       PYTHONUTF8: "1"
     steps:

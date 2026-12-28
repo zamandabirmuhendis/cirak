@@ -51,7 +51,7 @@ Name: "{autodesktop}\Çırak"; Filename: "{#Python}"; Parameters: "{#Komut}"; Wo
 Name: "{userstartup}\Çırak"; Filename: "{#Python}"; Parameters: "-B -m cirak.baslat --tarayici-yok"; WorkingDir: "{app}\server"; IconFilename: "{app}\cirak.ico"; Tasks: acilista
 
 [Run]
-Filename: "{#Python}"; Parameters: "{#Komut}"; WorkingDir: "{app}\server"; Description: "Çırak'ı aç"; Flags: postinstall nowait
+Filename: "{#Python}"; Parameters: "{#Komut}"; WorkingDir: "{app}\server"; Description: "Çırak'ı aç"; Flags: postinstall nowait skipifsilent
 
 [UninstallRun]
 Filename: "{#Python}"; Parameters: "-B -m cirak.baslat --kapat"; WorkingDir: "{app}\server"; RunOnceId: "kapat"; Flags: waituntilterminated

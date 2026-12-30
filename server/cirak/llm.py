@@ -11,7 +11,7 @@ from datetime import datetime
 
 import requests
 
-from . import araclar, ayarlar, dil, eklenti, fastpath, istem, memory, scenes, system, zaman
+from . import araclar, ayarlar, dil, eklenti, fastpath, istem, kayit, memory, scenes, system, zaman
 from .araclar import AYLAR, simdi
 from .config import YEREL, bolum
 from .devices import ev
@@ -158,6 +158,8 @@ def hizli(soz: str, now: datetime) -> dict | None:
         return {"cevap": araclar.calistir("add_reminder", a, now)[0]}
     if zaman.liste_sorusu(soz):
         return {"cevap": araclar.calistir("list_reminders", {}, now)[0]}
+    if (k := kayit.coz(soz)) and k[0] in araclar.hepsi():
+        return {"cevap": araclar.calistir(*k, now)[0]}
     if cfg.get("fastpath", True) and (m := fastpath.esle(soz)):
         ad, args = m
         liste = args["liste"]
@@ -267,6 +269,11 @@ def sohbet_akisi(gecmis: list[dict], soz: str):
         cevap, arac = araclar.calistir(o["arac"], o.get("argumanlar"), now)
     else:
         cevap = str(o["cevap"]).strip() or ANLAMADIM
+        if kayit.bos_soz(soz, cevap):  # araç çağırmadan "yaptım" dedi; kullanıcı yapıldığını sanmasın
+            ek = " Dur, bunu aslında yapmadım. Daha kısa söyler misin? Mesela: bunu hatırla, kedimin adı Pamuk."
+            cevap += ek
+            if soylenen:
+                yield {"t": "delta", "text": ek}
     if arac or not soylenen:
         yield {"t": "delta", "text": cevap}
     _kaydet(gecmis, soz, cevap)

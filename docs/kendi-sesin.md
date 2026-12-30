@@ -17,7 +17,7 @@ Mac'te, Windows'ta ve telefonda aynıdır: **Ayarlar › Ses › Ses ekle**.
 
 | Ses | | Lisans |
 | --- | --- | --- |
-| [Antalia](https://huggingface.co/ozgurguler/piper-tr-antalia-medium) | Kadın. Rıza vermiş bir seslendirmecinin kayıtlarından. | CC BY 4.0, ticari kullanım serbest |
+| [Antalia](https://huggingface.co/ozgurguler/piper-tr-antalia-medium) | Pes. Rıza vermiş bir seslendirmecinin kayıtlarından. | CC BY 4.0, ticari kullanım serbest |
 | [Cem](https://huggingface.co/dcx514ai/piper-tr-turkish-tts-high) | Erkek. Ses sahibi sayfasında yazmıyor. | MIT |
 | [İlkiz](https://huggingface.co/ilkeraktuna/piper-tts-tr-ilkiz-medium) | Kadın. Ses sahibi sayfasında yazmıyor. | MIT |
 | [DFKI](https://huggingface.co/rhasspy/piper-voices/tree/main/tr/tr_TR/dfki/medium) | Açık araştırma kayıtlarından. | CC BY-NC-SA 4.0, ticari kullanım yasak |

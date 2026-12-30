@@ -8,7 +8,9 @@ import re
 import subprocess
 import threading
 import time
+import wave
 
+import numpy as np
 import requests
 
 from . import ayarlar
@@ -34,8 +36,28 @@ def to_wav(data: bytes) -> bytes:
                           input=data, capture_output=True, timeout=20, check=True).stdout
 
 
+def dalga(data: bytes) -> np.ndarray:
+    """Sesi 16 kHz tek kanallı diziye çevirir; ffmpeg gerekmez.
+
+    faster-whisper 1.2'nin kendi açıcısı PyAV'a, yeni sürümlerinde kaldırılan bir ayar (metadata_errors) veriyor ve
+    "Ses tanıma şu an çalışmıyor" hatasına düşüyordu. Bu yüzden ses ona hazır dizi olarak verilir.
+    """
+    try:  # mikrofondan gelen ses hep böyledir
+        with wave.open(io.BytesIO(data)) as w:
+            if (w.getnchannels(), w.getsampwidth(), w.getframerate()) == (1, 2, 16000):
+                return np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
+    except (wave.Error, EOFError):
+        pass
+    import av
+    cevirici, parca = av.AudioResampler(format="s16", layout="mono", rate=16000), []
+    with av.open(io.BytesIO(data)) as k:
+        for kare in k.decode(audio=0):
+            parca += cevirici.resample(kare)
+    parca += cevirici.resample(None)
+    return np.concatenate([p.to_ndarray().reshape(-1) for p in parca] or [np.zeros(0, np.int16)]).astype(np.float32) / 32768
+
+
 def _yerel(data: bytes, ipucu: str) -> str:
-    """faster-whisper sesi kendi açar, ffmpeg gerekmez."""
     global _model
     with _kilit:
         if _model is None:
@@ -44,7 +66,7 @@ def _yerel(data: bytes, ipucu: str) -> str:
                 raise Hazir_Degil("Ses tanıma henüz kurulu değil. Ayarlar'dan kurabilirsin.")
             from faster_whisper import WhisperModel
             _model = WhisperModel(str(yol), device="cpu", compute_type="int8")
-        parcalar, _ = _model.transcribe(io.BytesIO(data), language="tr", initial_prompt=ipucu, beam_size=1,
+        parcalar, _ = _model.transcribe(dalga(data), language="tr", initial_prompt=ipucu, beam_size=1,
                                         without_timestamps=True, condition_on_previous_text=False)
         return " ".join(p.text.strip() for p in parcalar if not (p.no_speech_prob > 0.6 and p.avg_logprob < -0.8)).strip()
 

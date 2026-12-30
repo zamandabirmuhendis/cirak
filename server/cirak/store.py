@@ -50,7 +50,7 @@ def add_log(kind: str, note: str = "") -> int:
 
 def logs_between(bas_utc: str, son_utc: str) -> list[str]:
     with conn() as c:
-        return [r["kind"] for r in c.execute("SELECT kind FROM log WHERE at >= ? AND at < ? ORDER BY id", (bas_utc, son_utc))]
+        return [r["ne"] for r in c.execute("SELECT CASE WHEN kind = 'not' THEN note ELSE kind END AS ne FROM log WHERE at >= ? AND at < ? ORDER BY id", (bas_utc, son_utc))]
 
 
 # ---------------- kaydedilen bilgiler ----------------

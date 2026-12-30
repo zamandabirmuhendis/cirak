@@ -1,5 +1,6 @@
 """Uyandırma: yapay sinyal ve sahte yazıya çevirme ile. Zaman örnek sayısından gelir, testler beklemez."""
 import json
+import sys
 import threading
 import time
 
@@ -8,7 +9,7 @@ import pytest
 
 from cirak import ayarlar, stt
 from cirak.dil import ayikla
-from cirak.dinle import Dinleyici
+from cirak.dinle import Dinleyici, wav
 
 SR = 16000
 
@@ -36,6 +37,13 @@ def test_uydurma_yazi_atilir(yazi, kalir, monkeypatch):
     monkeypatch.setattr(stt, "MOTOR", "whisper-server")
     monkeypatch.setattr(stt.requests, "post", lambda *a, **k: R)
     assert bool(stt.cevir(b"RIFF")["text"]) is kalir
+
+
+def test_mikrofon_sesi_dogrudan_dizi_olur(monkeypatch):
+    """Ses tanıma PyAV'ın sürümüne bağlı kalmasın: mikrofonun WAV'ı açıcıya hiç uğramaz."""
+    monkeypatch.setitem(sys.modules, "av", None)
+    x = np.array([0, 16384, -32768], np.int16)
+    assert stt.dalga(wav(x)).tolist() == [0, 0.5, -1.0]
 
 
 def test_ayikla_baska_sozler():

@@ -223,7 +223,7 @@ export function secenekler(ad, liste, secili, degis, sinif = "") {
     h("label.secenek", h("input", {type: "radio", name: g, value: deger, checked: deger === secili, onchange: () => degis(deger)}),
       h("span", h("b", yazi), aciklama && h("small", aciklama)))));
 }
-export const gb = (n) => (n / 1e9).toLocaleString("tr-TR", {maximumFractionDigits: 1, minimumFractionDigits: 1}) + " GB";
+export const gb = (n) => n > 0 && n < 1e8 ? Math.max(1, Math.round(n / 1e6)) + " MB" : (n / 1e9).toLocaleString("tr-TR", {maximumFractionDigits: 1, minimumFractionDigits: 1}) + " GB";
 export function zaman(iso) {
   const d = new Date(iso.replace(" ", "T")); if (isNaN(d)) return iso;
   const gun = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5);

@@ -2,7 +2,7 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) örneğine, sürüm numaraları [anlamsal sürümlemeye](https://semver.org/lang/tr/) dayanır.
 
-## [0.5.0] - yayımlanmadı
+## [0.5.0] - 2026-12-30
 
 İlk açık sürüm.
 

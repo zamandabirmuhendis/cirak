@@ -110,6 +110,12 @@ def _hatirlatma_sozu(ne: str, zaman: str) -> str:
     return f"Tamam, {zaman} için hatırlatacağım: {ne}."
 
 
+def _baslik(ne: str) -> str:
+    """Listede ve bildirimde duran ad: "fatura ödemesini" → "fatura ödemesi". Yalnız kesin olan ek atılır ("faturayı" kalır:
+    "köyü" gibi sözlerde y köktendir)."""
+    return re.sub(r"(\w{4,}s[ıiuü])n[ıiuü]$", r"\1", ne)
+
+
 def add_reminder(a, now):
     nz = a["ne_zaman"]
     if "dakika_sonra" in nz:
@@ -120,7 +126,7 @@ def add_reminder(a, now):
         if due < now and nz["gun"] == "bugün":
             due += timedelta(days=1)
     iso = due.strftime("%Y-%m-%dT%H:%M")
-    return {"id": store.add_reminder(a["text"], iso), "due_at": iso}
+    return {"id": store.add_reminder(_baslik(a["text"]), iso), "due_at": iso}
 
 
 def _iso(r, now):
@@ -161,7 +167,7 @@ CEKIRDEK = [
          ornekler=[("kurduğum hatırlatmalar ne?", {})]),
     Arac("log_activity", 'kullanıcı bir şey YAPTIĞINI söylüyorsa ("koştum", "içtim", "okudum") günlüğe yaz. kind tek kelime, note ayrıntı.',
          nesne({"kind": YAZI, "note": YAZI}, ["kind"]), lambda a, now: {"id": store.add_log(a["kind"], a.get("note", ""))},
-         lambda a, r, now: f"Kaydettim: {a['kind']}.", ipucu=GECMIS, ornekler=[("5 km koştum", {"kind": "koşu", "note": "5 km"})]),
+         lambda a, r, now: f"Not aldım: {a['note'].rstrip('.')}." if a["kind"] == "not" else f"Kaydettim: {a['kind']}.", ipucu=GECMIS, ornekler=[("5 km koştum", {"kind": "koşu", "note": "5 km"})]),
     Arac("remember", 'kalıcı bir BİLGİYİ aklında tut ("aklında olsun", "unutma ki"; kendisi, ailesi ya da işi hakkında bir bilgi). '
          'Zamanlı hatırlatma değildir. bilgi tek cümledir.',
          nesne({"bilgi": YAZI}), lambda a, now: {"id": store.remember(a["bilgi"])}, lambda a, r, now: "Tamam, aklımda tutacağım.",

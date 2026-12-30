@@ -54,7 +54,7 @@
     {
       "id": "antalia",
       "ad": "Antalia",
-      "aciklama": "Kadın sesi. Rıza vermiş profesyonel bir seslendirmecinin kayıtlarından yapıldı.",
+      "aciklama": "Pes bir ses. Rıza vermiş profesyonel bir seslendirmecinin kayıtlarından yapıldı.",
       "lisans": "CC BY 4.0: ticari kullanım da serbest, kaynağı yazılır.",
       "sayfa": "https://huggingface.co/ozgurguler/piper-tr-antalia-medium",
       "url": "https://huggingface.co/ozgurguler/piper-tr-antalia-medium/resolve/22b2a016887632416c2a5fb2de515c3957077e47/tr_TR-antalia-medium.onnx",

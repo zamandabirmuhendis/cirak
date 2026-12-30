@@ -17,6 +17,7 @@ SISTEM = re.compile(r"\b(sistem|sunucu|jetson|bilgisayar|işlemci|ekran kartı)\
 ODA = re.compile(r"\b(oda|dışarı|hava|ev|su|fırın)\w*")
 ACIK_NE = re.compile(r"\b(neler|hangileri|hangisi|hangi cihazlar?|ne) (açık|yanıyor)|\baçık (bir şey|kalan|cihaz)\w* (var|kaldı|kalmış) mı")
 DOLGU = re.compile(r"\W*(lütfen|hadi|bana|bi|bir|çırak|artık|şimdi|hemen|tüm|bütün|mısın|misin|musun|müsün|\w*(ışı[kğ]|lamba)\w*)\W*")
+HAL = re.compile(r"(yorum|[dt][ıiuü]m|ceğim|cağım|ceğiz|cağız)$")
 YUMUSAK = {"k": "ğ", "p": "b", "ç": "c", "t": "d"}
 
 
@@ -31,6 +32,9 @@ def cihazlar(cumle: str) -> list[dict]:
     """Cümlede adı geçen cihazlar. "Salon ışığı" ile "ışık" birlikte varsa uzun ad kazanır."""
     t = kucuk(cumle)
     if len(parca := re.split(r"\s+ve\s+|\s*,\s*", t.strip(" ,.!?"))) > 1:  # "ışığı ve fanı aç": biri bile anlaşılmazsa modele bırak
+        parca = [p for p in parca if not HAL.search(p)] or parca  # "uyuyorum, her şeyi kapat": ilk parça komut değil
+        if len(parca) == 1:
+            return cihazlar(parca[0])
         bulunan = [cihazlar(p) for p in parca]
         return list({c["id"]: c for b in bulunan for c in b}.values()) if all(bulunan) else []
     if HEPSI.search(t):

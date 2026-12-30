@@ -55,3 +55,10 @@ def test_hatirlatma_sozu():
     assert s("annemi aramamı", "bugün 21:00") == "Tamam, annemi aramamı hatırlatacağım: bugün 21:00."
     assert s("toplantı", "yarın 09:00") == "Tamam, yarın 09:00 için hatırlatacağım: toplantı."
     assert s("faturayı ödeyeceğim", "yarın 09:00") == "Tamam, yarın 09:00 için hatırlatacağım: faturayı ödeyeceğim."
+
+
+def test_hatirlatma_basligi():
+    from cirak.araclar import _baslik
+    for soz, bas in (("fatura ödemesini", "fatura ödemesi"), ("video yüklemesini", "video yüklemesi"), ("faturayı", "faturayı"),
+                     ("köyü", "köyü"), ("basını", "basını"), ("ocağa bak", "ocağa bak")):
+        assert _baslik(soz) == bas

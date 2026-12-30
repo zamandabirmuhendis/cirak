@@ -12,7 +12,7 @@ SAYI = {"bir": 1, "iki": 2, "üç": 3, "dört": 4, "beş": 5, "altı": 6, "yedi"
 _S = r"(?:\d{1,3}|(?:(?:on|yirmi|otuz|kırk|elli)\s+)?(?:bir|iki|üç|dört|beş|altı|yedi|sekiz|dokuz)|on|yirmi|otuz|kırk|elli)"
 TETIK = re.compile(r"\b(hatırlat(?:sana|ır mısın|abilir misin)?|uyar(?:sana|ır mısın|abilir misin)?|haber ver(?:sene|ir misin)?|"
                    r"(?:alarm|hatırlatıcı|hatırlatma) (?:kur|ekle)(?:sana|ar mısın|r musun)?)\b")
-LISTE = re.compile(r"\bhatırlat(?:ma|ıcı)\w*\b.*\b(ne|neler|nedir|var|göster|listele|say|oku)\b|\bneyi hatırlatacak|\bneleri hatırlatacak")
+LISTE = re.compile(r"\bhatırlat(?:ma|ıcı)\w*\b.*\b(ne|neler|nedir|var|göster|listele|say|oku)\b|\b(?:ne|neyi|neleri|neler) hatırlatacak")
 ONCE = re.compile(rf"\b(?:(?P<sa>{_S})(?P<bucuk> buçuk)? saat(?: (?P<da2>{_S}) (?:dakika|dk))?|(?P<yarim>yarım saat)|(?P<ceyrek>çeyrek saat|on beş dakika)|"
                   rf"(?P<da>{_S}) (?:dakika|dk))(?:lık|ya|ye)? ?(?:sonra(?:sına|ya)?|içinde)?\b")
 GUN = re.compile(r"\b(bugün|yarın|öbür gün|yarından sonra)\b")

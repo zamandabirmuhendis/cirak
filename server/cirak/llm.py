@@ -174,6 +174,7 @@ def hizli(soz: str, now: datetime) -> dict | None:
     """{"cevap": ..., "sahne": {...}} ya da None (modele git)."""
     uyandi, kalan = dil.ayikla(soz, ayarlar.uyandirma_sozu())  # "Çırak, ışığı aç" yazıyla da gelebilir
     soz = kalan if uyandi and kalan else soz
+    soz = re.sub(r"\s{2,}", lambda m: "\n" if "\n" in m[0] else " ", soz)  # boşluk yığını aşağıdaki düzenli ifadeleri kilitliyordu
     if sc := scenes.match(soz):
         sozler, sonra = scenes.sozler(sc), sc.get("cihaz_zamani") == "sozden_sonra"
         if not sonra:  # "sözden sonra" ise istemci sözü bitirince /scene/<id>/devices çağırır

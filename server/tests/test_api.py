@@ -133,3 +133,39 @@ def test_pyav_olmadan_mikrofon_sesi_acilir(monkeypatch):
     with pytest.raises(stt.Hazir_Degil):
         stt.dalga(b"OggS" + b"0" * 100)
 
+
+@pytest.mark.parametrize("baslik", [
+    {"Origin": "https://kotu.com"}, {"Origin": "null"}, {"Host": "kotu.com"}, {"Host": "127.0.0.1.kotu.com"}, {"Sec-Fetch-Site": "cross-site"},
+    {"Origin": "http://localhost:3000"}, {"Host": "cirak.local", "Origin": "http://cirak.local.kotu.com"}])
+def test_jetonsuz_sunucuya_web_sitesi_ulasamaz(istemci, baslik):
+    """Jeton listesi boşken ev ağındaki birinin açtığı bir web sitesi hafızayı okuyabiliyor, cihazları değiştirebiliyordu."""
+    assert istemci.get("/memory", headers=baslik).status_code == 403
+    assert istemci.post("/memory/fact", content='{"text": "x"}', headers={"Content-Type": "text/plain", **baslik}).status_code == 403
+    assert istemci.get("/app/", headers=baslik).status_code == 200  # açılış sayfası veri içermez
+
+
+@pytest.mark.parametrize("baslik", [
+    {}, {"Host": "192.168.1.70:8100"}, {"Host": "cirak.local:8100", "Origin": "http://cirak.local:8100", "Sec-Fetch-Site": "same-origin"}, {"Host": "[fd00::1]:8100"},
+    {"Host": "192.168.1.70:8100", "Origin": "http://127.0.0.1:47800", "Sec-Fetch-Site": "cross-site"}, {"Host": "jetson:8100"}, {"Host": "jetson.ev.ts.net"}])
+def test_jetonsuz_sunucuya_kendi_arayuzu_ulasir(istemci, baslik):
+    assert istemci.get("/memory", headers=baslik).status_code == 200
+
+
+def test_jetonsuz_mikrofon_kanali_web_sitesine_kapali(istemci):
+    from starlette.websockets import WebSocketDisconnect
+    with pytest.raises(WebSocketDisconnect):
+        with istemci.websocket_connect("/ws/listen", headers={"Origin": "https://kotu.com"}):
+            pass
+
+
+@pytest.mark.parametrize("soz", ["9" * 3990, "9" * 3900 + " kere 9 kaç", "ışığı" + " " * 3900 + "aç", "yarın " * 300 + "9" * 1500 + " hatırlat", "ışığı aç" + "," * 3900,
+                                 ("9" * 29 + " ") * 13, "1." * 199, "12 artı " * 49, "yüzde 12 " * 44, "a " * 199, ("9" * 29 + ".") * 13 + " kaç", "alışveriş listesine " * 19])
+def test_uzun_yazi_kurallari_kilitlemez(soz):
+    import time
+
+    from cirak import llm
+    from cirak.araclar import simdi
+    t = time.perf_counter()
+    llm.hizli(soz, simdi())
+    assert time.perf_counter() - t < 1.5
+

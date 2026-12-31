@@ -2,6 +2,17 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) örneğine, sürüm numaraları [anlamsal sürümlemeye](https://semver.org/lang/tr/) dayanır.
 
+## [0.5.3] - 2026-12-31
+
+### Güvenlik
+
+- Evdeki sunucuda jeton listesi elle boşaltılmışsa, aynı ağda açılan bir web sitesi Çırak'ın hafızasını okuyabiliyor ve cihazları değiştirebiliyordu. Artık yalnız Çırak'ın kendi arayüzü kabul ediliyor. Kurulum betiği jetonu kendisi ürettiği için varsayılan kurulum etkilenmiyordu; Mac ve Windows uygulaması da etkilenmiyordu.
+- Jetson servisi istek adreslerini kayda yazmıyor; adresin içinde jeton olabiliyordu.
+
+### Düzeltildi
+
+- Çok uzun bir sayı ya da boşluk yığını yazılınca Çırak kilitleniyordu.
+
 ## [0.5.2] - 2026-12-31
 
 İlk üç düzeltme, videodaki 60 denemelik sınavda çıkan hatalardır. Sınav 0.5.1 ile yapıldı: [docs/olcumler.md](docs/olcumler.md).

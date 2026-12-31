@@ -10,7 +10,7 @@
 
 - Yeni jeton: `.venv/bin/python -m cirak.pair --url http://<adres>:8100`
 - Bir cihazı çıkarmak için jetonunu `server/config.yaml` içinden sil ve servisi yeniden başlat.
-- Jeton listesi boşsa aynı ağdaki herkes bağlanabilir. İnternetten gelen istekler jetonsuz hiç kabul edilmez.
+- Jeton listesi boşsa aynı ağdaki herkes bağlanabilir. Açılan bir web sitesi ve internetten gelen istekler jetonsuz hiç kabul edilmez.
 
 **İnternete doğrudan açma.** Modeminden 8100 numaralı kapıyı yönlendirme. Evden uzakta kullanmak için [Tailscale](docs/kurulum.md#evden-uzakta) kullan.
 

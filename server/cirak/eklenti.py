@@ -153,6 +153,8 @@ def araclar() -> list:
 def cevapla(cumle: str) -> str | None:
     """Kalıbı uyan ilk eklentinin cevabı."""
     t = dil.kucuk(cumle).strip()
+    if len(t) > 400 or re.search(r"\d{30}", t):  # kalıplar kısa sözler içindir; uzun yazı ya da sayı yığını düzenli ifadeyi dakikalarca kilitler
+        return None
     for e in etkin():
         for rx, f in e._kaliplar:
             if m := rx.search(t):

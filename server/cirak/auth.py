@@ -1,11 +1,13 @@
 """Erişim denetimi.
 
 Sunucu kurulumunda config.yaml > server.tokens listesindeki jetonlardan biri gerekir (jeton üretmek: python -m cirak.pair).
-Liste boşsa jeton sorulmaz; o hâliyle yalnız güvendiğin ev ağında kullan. Bilgisayar kurulumunda yalnız o bilgisayardaki
-arayüz kabul edilir.
+Liste boşsa jeton sorulmaz; o hâliyle yalnız güvendiğin ev ağında kullan (web sitelerinden gelen istek yine reddedilir).
+Bilgisayar kurulumunda yalnız o bilgisayardaki arayüz kabul edilir.
 """
 import hmac
+import ipaddress
 import os
+from urllib.parse import urlsplit
 
 from fastapi import Request, WebSocket
 from fastapi.responses import JSONResponse
@@ -42,7 +44,6 @@ _EV = {"127.0.0.1", "localhost"}
 
 
 def yerel_izinli(headers) -> bool:
-    from urllib.parse import urlsplit
     try:
         host = urlsplit("//" + headers.get("host", "")).hostname
         koken = headers.get("origin")
@@ -57,12 +58,28 @@ def yerel_izinli(headers) -> bool:
         return False
 
 
+# Jetonsuz ev sunucusu: ev ağındaki birinin açtığı herhangi bir web sitesi tarayıcı üzerinden buraya istek atabilir. Bu yüzden
+# istek ya sunucunun kendi arayüzünden ya da aynı bilgisayardaki Çırak uygulamasından gelmeli. Jeton varsa gerek kalmaz.
+def ev_izinli(headers) -> bool:
+    try:
+        host = urlsplit("//" + headers.get("host", "")).hostname or ""
+        if "." in host and not host.endswith((".local", ".lan", ".home", ".home.arpa", ".ts.net")):
+            ipaddress.ip_address(host)  # başka bir ad sahibinin eline geçip bu ağa yönlendirilebilir (DNS rebinding): ValueError
+        koken = headers.get("origin")
+        if koken is None:
+            return bool(host) and headers.get("sec-fetch-site", "none") in ("none", "same-origin")
+        u = urlsplit(koken)
+        return u.netloc == headers["host"] or (u.scheme == "http" and u.hostname in _EV and u.port in (8100, 47800))
+    except ValueError:
+        return False
+
+
 def ws_izinli(ws: WebSocket) -> bool:
     if YEREL and not yerel_izinli(ws.headers):
         return False
     if TOKENS:
         return valid(ws.query_params.get("token", ""))
-    return not any(h in ws.headers for h in PUBLIC_HEADERS)
+    return (YEREL or ev_izinli(ws.headers)) and not any(h in ws.headers for h in PUBLIC_HEADERS)
 
 
 async def middleware(request: Request, call_next):
@@ -73,6 +90,8 @@ async def middleware(request: Request, call_next):
             return JSONResponse({"error": "bu adresten erişim kapalı"}, status_code=403)
     if not TOKENS and from_internet(request):
         return JSONResponse({"error": "internetten erişim için önce eşleştirme açılmalı (python -m cirak.pair)"}, status_code=403)
+    if not TOKENS and not YEREL and not ev_izinli(request.headers) and not (request.method == "GET" and (p == "/" or p.startswith("/app/"))):
+        return JSONResponse({"error": "bu adresten erişim kapalı; eşleştirme açılırsa bağlanabilir (python -m cirak.pair)"}, status_code=403)
     if not TOKENS or request.method == "OPTIONS" or p == "/" or p == "/app" or p.startswith(OPEN_PATHS):
         return await call_next(request)
     if not valid(token_of(request)):

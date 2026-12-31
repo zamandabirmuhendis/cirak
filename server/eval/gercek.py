@@ -108,17 +108,18 @@ def kulak(a):
     from cirak import ses, stt, yerel
     for f in yerel.KATALOG["kulak"]["dosyalar"]:
         yerel.indir(yerel.KATALOG["kulak"]["taban"] + f["dosya"], Path(a.veri) / "modeller" / "kulak" / f["dosya"], f.get("sha256"), f["bayt"], lambda *_: None)
-    ses.hazir_indir(ses.HAZIR[0]["id"])
-    while ses.IS["asama"] == "suruyor":
-        time.sleep(0.5)
-    with wave.open(io.BytesIO(ses.uret(CUMLE, ses.IS["bitti"], 1.0))) as w:
-        x, hiz = np.frombuffer(w.readframes(w.getnframes()), np.int16), w.getframerate()
-    x = np.interp(np.arange(0, len(x), hiz / 16000), np.arange(len(x)), x).astype(np.int16)  # mikrofon gibi: 16 kHz, tek kanal
-    b = io.BytesIO()
-    with wave.open(b, "wb") as w:
-        w.setnchannels(1), w.setsampwidth(2), w.setframerate(16000), w.writeframes(x.tobytes())
+    kayit = Path(a.veri) / "kulak.wav"
+    if not kayit.is_file():  # ikinci denemede aynı kayıt kullanılır: iki sonuç karşılaştırılabilsin
+        ses.hazir_indir(ses.HAZIR[0]["id"])
+        while ses.IS["asama"] == "suruyor":
+            time.sleep(0.5)
+        with wave.open(io.BytesIO(ses.uret(CUMLE, ses.IS["bitti"], 1.0))) as w:
+            x, hiz = np.frombuffer(w.readframes(w.getnframes()), np.int16), w.getframerate()
+        x = np.interp(np.arange(0, len(x), hiz / 16000), np.arange(len(x)), x).astype(np.int16)  # mikrofon gibi: 16 kHz, tek kanal
+        with wave.open(str(kayit), "wb") as w:
+            w.setnchannels(1), w.setsampwidth(2), w.setframerate(16000), w.writeframes(x.tobytes())
     pyav = "var" if importlib.util.find_spec("av") else "yok"
-    r = stt.cevir(b.getvalue())
+    r = stt.cevir(kayit.read_bytes())
     sade = lambda s: re.sub(r"[^a-zçğıöşü0-9 ]", "", s.replace("I", "ı").replace("İ", "i").lower())
     benzer = difflib.SequenceMatcher(None, sade(CUMLE), sade(r["text"])).ratio()
     yaz(f"| PyAV | Söylenen | Duyulan | Benzerlik | Süre |\n| --- | --- | --- | --- | --- |\n| {pyav} | {CUMLE} | {r['text']} | %{benzer * 100:.0f} | {r['ms'] / 1000:.1f} sn |")

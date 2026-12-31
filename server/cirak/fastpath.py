@@ -4,7 +4,7 @@ Eşleşmeyen ya da belirsiz her şey (zaman ifadesi, uzun cümle, sohbet) modele
 """
 import re
 
-from .devices import HEPSI, ISIK, ev
+from .devices import HEPSI, ISIK, ev, isiklar
 from .dil import kucuk
 
 AC = re.compile(r"\b(aç|açar|açsana|açın|açıl|açılsın|yak|yakar|yaksana|yansın|çalıştır)\w*")
@@ -38,8 +38,8 @@ def cihazlar(cumle: str) -> list[dict]:
         bulunan = [cihazlar(p) for p in parca]
         return list({c["id"]: c for b in bulunan for c in b}.values()) if all(bulunan) else []
     if HEPSI.search(t):
-        oda = [c for c in ev.liste if c.get("oda") and _gecer(c["oda"], t)]
-        return oda or list(ev.liste)
+        kapsam = [c for c in ev.liste if c.get("oda") and _gecer(c["oda"], t)] or list(ev.liste)
+        return isiklar(kapsam) if re.search(r"\b" + ISIK.pattern, t) else kapsam  # "bütün ışıkları kapat": priz ve monitör açık kalır
     uyan = []
     for c in ev.liste:
         n = max((len(a) for a in ev.adlari(c) if _gecer(a, t)), default=0)
@@ -65,6 +65,21 @@ def sistem_sorusu(cumle: str) -> bool:
     """"Sistem nasıl?", "kaç derecesin?" gibi çalıştığı makineyi soran cümleler (hava durumu değil)."""
     t = kucuk(cumle)
     return bool(SISTEM.search(t)) and not ODA.search(t)
+
+
+def sirali(cumle: str) -> list[dict] | None:
+    """"Monitörü aç, ışığı kapat" → [{"liste": [monitör], "on": True}, {"liste": [ışık], "on": False}]. Bir parçası bile anlaşılmazsa None."""
+    t = kucuk(cumle).strip(" .!")
+    parca = [p for p in re.split(r"\s*[,;]\s*(?:sonra\s+)?|\s+ve\s+", t) if p]
+    if len(parca) < 2 or len(t.split()) > 14 or ZAMAN.search(re.sub(r"\bsonra\b", "", t)) or SORU.search(t):
+        return None
+    isler = []
+    for p in parca:
+        ac, kapat = bool(AC.search(p)), bool(KAPAT.search(p))
+        if ac == kapat or not (liste := cihazlar(p)):
+            return None
+        isler.append({"liste": liste, "on": ac})
+    return isler if len({i["on"] for i in isler}) > 1 else None  # hepsi aynı yöndeyse aşağıdaki kural yeter
 
 
 def esle(cumle: str):

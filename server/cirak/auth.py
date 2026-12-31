@@ -24,7 +24,7 @@ def token_of(request: Request) -> str:
 
 
 def valid(tok: str) -> bool:
-    return any(hmac.compare_digest(tok, t) for t in TOKENS)
+    return any(hmac.compare_digest(tok.encode(), t.encode()) for t in TOKENS)  # bayt: Türkçe harfli yanlış jeton hata vermesin
 
 
 # İnternetten gelen istek işaretleri (Tailscale Funnel, Cloudflare Tunnel). Jeton tanımlı değilse bunlar reddedilir:

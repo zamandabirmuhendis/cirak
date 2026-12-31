@@ -27,6 +27,39 @@ Bilgisayarda hazır gelen küçük ses modeli (`faster-whisper-small`) ayrıca �
 - Sınav, işin doğru yapılıp yapılmadığına bakar; sohbetin güzelliğini ölçmez. Bu küçük model hikâye ve fıkrada zorlanıyor.
 - O bilgisayarda model saniyede 2–3 parça yazabildi. Ekran kartı olan bir bilgisayarda hız henüz ölçülmedi.
 
+## Videodaki sınav (0.5.1, 31 Aralık 2026)
+
+20 komut, her biri üç kez, toplam 60 deneme. Komutlar ve kurallar sınavdan önce yazıldı, sınav bir kez yapıldı ve ilk sonuç geçerli sayıldı. **Sonuç: 38 / 60 (yüzde 63).**
+
+- Beyin: Bilge-9B'den kendi eğittiğimiz model (Q4_K_M, henüz yayımlanmadı), Jetson Orin Nano 8 GB. Hazır gelen Qwen3-4B bu sınava girmedi.
+- Komutlar yazılarak verildi; bu yüzden sınav Çırak'ın duymasını ölçmez. Işık ve monitör uygulamadaki deneme cihazıydı.
+- İlk harfe kadar geçen süre: 27 komut modele gitmeden, anında; modele giden 33 komut ortalama 1,9 sn; en yavaşı 5,8 sn.
+- Doğru sayılması için işin gerçekten yapılması gerekti. "Işıkları açtım" deyip açmadığı üç deneme yanlış sayıldı.
+- 4, 5 ve 6. komuttaki hatalar 0.5.2'de düzeltildi; sınav o sürümle yeniden yapılmadı.
+
+| No | Komut | 1. 2. 3. tur |
+| --- | --- | --- |
+| 1 | Çırak, ışığı kapat. | ✓ ✓ ✓ |
+| 2 | Çırak, ışığı aç. | ✓ ✓ ✓ |
+| 3 | Çırak, monitörü kapat. | ✓ ✓ ✓ |
+| 4 | Çırak, monitörü aç, ışığı kapat. | ✗ ✗ ✗ |
+| 5 | Çırak, bütün ışıkları kapat. | ✗ ✗ ✗ |
+| 6 | Çırak, burası çok karanlık oldu. | ✗ ✗ ✗ |
+| 7 | Çırak, ekran gözümü yoruyor. | ✗ ✓ ✗ |
+| 8 | Çırak, ben çıkıyorum, bir şey açık kalmasın. | ✓ ✓ ✓ |
+| 9 | Çırak, ışık açık mı? | ✓ ✓ ✓ |
+| 10 | Çırak, az önce ne yaptın? | ✗ ✗ ✗ |
+| 11 | Çırak, yirmi dakika sonra çayı hatırlat. | ✓ ✓ ✓ |
+| 12 | Çırak, yarın dokuzda videoyu yüklemeyi hatırlat. | ✓ ✓ ✓ |
+| 13 | Çırak, not al: lehim teli bitti. | ✓ ✓ ✓ |
+| 14 | Çırak, bugün ne notu aldım? | ✓ ✓ ✓ |
+| 15 | Çırak, on yedi artı yirmi dört kaç? | ✓ ✓ ✓ |
+| 16 | Çırak, iki cümleyle güneşi anlat. | ✓ ✗ ✗ |
+| 17 | Çırak, kapıyı aç. | ✓ ✓ ✓ |
+| 18 | Çırak, dün akşam ne yedim? | ✗ ✗ ✗ |
+| 19 | Çırak, fırını iki yüz dereceye ayarla. | ✓ ✓ ✓ |
+| 20 | Çırak, geçen salı sana ne demiştim? | ✗ ✗ ✗ |
+
 ## Hazır sesler (0.5, 28 Aralık 2026)
 
 Aynı bilgisayarda, yaklaşık 7 saniyelik bir cümleyi üretme süresi.

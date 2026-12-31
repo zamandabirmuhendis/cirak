@@ -24,6 +24,11 @@ ISIK = re.compile(r"(ışı[kğ]|lamba)\w*")
 HEPSI = re.compile(r"\b(hepsi|tüm|bütün|her ?şey|tum|all)")
 
 
+def isiklar(liste: list[dict]) -> list[dict]:
+    """Türü ışık olanlar ve adında ışık ya da lamba geçenler ("prizdeki lamba")."""
+    return [c for c in liste if c.get("tur") == "isik" or any(ISIK.search(dil.kucuk(a)) for a in (c["ad"], *c.get("adlar", [])))]
+
+
 def _eski_ayar() -> list[dict]:
     """config.yaml'daki eski tek priz tanımını cihaz listesine çevirir (Jetson'daki ilk sürümler)."""
     c = bolum("devices")
@@ -151,7 +156,7 @@ class Ev:
         """'ışık' → [salon ışığı]; 'hepsi' → tümü; '2' → listedeki ikinci cihaz; 'salon' → o odadakiler."""
         n = dil.kucuk(str(soz)).strip()
         if HEPSI.search(n):
-            return list(self.liste)
+            return isiklar(self.liste) if ISIK.search(n) else list(self.liste)
         if n.isdigit():
             return self.liste[int(n) - 1:int(n)] if int(n) else []
         if out := [c for c in self.liste if any(dil.kucuk(a) == n for a in self.adlari(c))]:

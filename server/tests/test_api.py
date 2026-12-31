@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from cirak import auth
 
 
@@ -109,3 +111,25 @@ def test_arayuz_guvenlik_basliklariyla_gelir(istemci):
 
 def test_cihaz_sesi_varsayilan(istemci):
     assert istemci.get("/tts", params={"text": "Merhaba"}).status_code == 204
+
+
+def test_turkce_harfli_yanlis_jeton_hata_vermez(istemci, monkeypatch):
+    monkeypatch.setattr(auth, "TOKENS", ["dogru"])
+    assert istemci.get("/cihazlar", params={"token": "yanlış"}).status_code == 401
+    assert istemci.get("/cihazlar", params={"token": "dogru"}).status_code == 200
+
+
+def test_pyav_olmadan_mikrofon_sesi_acilir(monkeypatch):
+    """Kurulum dosyalarında PyAV yok: 16 kHz wav yine okunur, başka biçim anlaşılır bir hata verir."""
+    import io
+    import sys
+    import wave
+    from cirak import stt
+    monkeypatch.setitem(sys.modules, "av", None)
+    b = io.BytesIO()
+    with wave.open(b, "wb") as w:
+        w.setnchannels(1), w.setsampwidth(2), w.setframerate(16000), w.writeframes(b"\x00\x01" * 1600)
+    assert len(stt.dalga(b.getvalue())) == 1600
+    with pytest.raises(stt.Hazir_Degil):
+        stt.dalga(b"OggS" + b"0" * 100)
+

@@ -8,6 +8,7 @@ paketini hazırlar: Mac'te Apple M serisi, Windows'ta 64 bit.
 import argparse
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -56,6 +57,10 @@ def main():
     # --break-system-packages: bu Python yalnız bizim; uv onu "dışarıdan yönetilen" diye işaretler
     calistir(py, "-m", "pip", "install", "--no-cache-dir", "--disable-pip-version-check", "--break-system-packages", "--only-binary", ":all:",
              "-r", KOK / "server" / "requirements-bilgisayar.txt")
+    # PyAV'ın hazır paketinde FFmpeg ile birlikte x264 ve x265 (GPL) gelir. Mikrofon sesi zaten wav olduğu için gerekmez, pakete girmez.
+    calistir(py, "-m", "pip", "uninstall", "-y", "-q", "--break-system-packages", "av")
+    if kalan := [p.name for p in (hedef / "python").rglob("*") if re.search(r"x26[45]|avcodec", p.name, re.I)]:
+        sys.exit(f"pakette GPL lisanslı parça kaldı: {kalan}")
     gizle = shutil.ignore_patterns("__pycache__", "*.pyc", ".*")
     shutil.copytree(KOK / "server" / "cirak", hedef / "server" / "cirak", ignore=gizle)
     shutil.copytree(KOK / "clients" / "web", hedef / "clients" / "web", ignore=gizle)
@@ -68,7 +73,7 @@ def main():
     calistir(py, "-m", "compileall", "-q", "-j", "0", "--invalidation-mode", "unchecked-hash", hedef / "python", hedef / "server",
              stdout=subprocess.DEVNULL) if not WINDOWS else calistir(py, "-m", "compileall", "-q", "--invalidation-mode", "unchecked-hash", hedef / "server")
     ortam = {**os.environ, "CIRAK_YEREL": "1", "CIRAK_VERI_KLASORU": str(hedef.parent / "deneme-veri"), "PYTHONNOUSERSITE": "1", "PYTHONUTF8": "1"}
-    calistir(py, "-B", "-c", "import cirak.main, faster_whisper, tinytuya, pip; print('paket açılıyor')", cwd=hedef / "server", env=ortam)
+    calistir(py, "-B", "-c", "import sys, types; sys.modules['av'] = types.ModuleType('av'); import cirak.main, faster_whisper, tinytuya, pip; print('paket açılıyor')", cwd=hedef / "server", env=ortam)
     boy = sum(f.stat().st_size for f in hedef.rglob("*") if f.is_file() and not f.is_symlink())
     print(f"Hazır: {hedef} ({boy / 1e6:.0f} MB)")
 

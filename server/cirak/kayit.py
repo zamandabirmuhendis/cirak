@@ -19,6 +19,11 @@ IS = re.compile(r"m[ae]y[ıi]$")
 # "aklımda tutacağım", "kaydettim", "not aldım", "kapattım" gibi, yapılmış bir işi bildiren sözler
 SOZ = re.compile(r"\b(aklımda(?: tut\w*)?|unutmam|unutmayacağım|hatırlayacağım|kaydett\w*|kaydedildi|not (?:aldım|ettim|alındı|düştüm)|"
                  r"hatırlatacağım|kurdum|(?:açtım|kapattım|yaktım|söndürdüm))\b")
+# cihazla ilgili, yapılmış gibi anlatılan iş: "ışıklar açıldı", "ekran parlaklığını yüzde 50'ye düşürdüm"
+_ESYA = r"ışı[kğ]|lamba|priz|monitör|ekran|televizyon|parlakl[ıi][kğ]|klima|vantilatör|perde|ısıtıcı|kombi|kapı"
+_OLDU = (r"aç(?:tım|tık|ıldı)|kapa(?:ttım|ttık|ndı|tıldı)|yak(?:tım|tık|ıldı)|söndür(?:düm|dük|üldü)|söndü|düşür(?:düm|dük|üldü)|kıs(?:tım|tık|ıldı)|"
+         r"yükselt(?:tim|ildi)|artır(?:dım|ıldı)|azalt(?:tım|ıldı)|ayarla(?:dım|ndı)|çalıştır(?:dım|ıldı)|durdur(?:dum|uldu)|kilitle(?:dim|ndi)")
+SORU = re.compile(r"\?|\b(?:ne yaptın|mı|mi|mu|mü|neden|niye|anlat|hikaye|hikâye|masal|şiir|fıkra)\b")
 ISTEK = re.compile(r"hatırla|unutma|aklında|not (?:al|et|düş)|kaydet|günlüğe|uyar|kapat|söndür|\baç|\byak")
 
 
@@ -37,6 +42,15 @@ def coz(cumle: str) -> tuple[str, dict] | None:
             return None
         return "remember", {"bilgi": buyuk_bas(ne) + "."}
     return ("log_activity", {"kind": "not", "note": ne}) if ne else None
+
+
+def bos_is(cumle: str, cevap: str, adlar: list[str] = ()) -> bool:
+    """Model araç çağırmadan "ışıkları açtım" gibi bir şey dedi mi? Soru ve hikâye sayılmaz."""
+    c = kucuk(cevap)
+    if len(c) > 160 or SORU.search(kucuk(cumle)):
+        return False
+    esya = "|".join([_ESYA, *(re.escape(kucuk(a).strip()) for a in adlar if len(a.strip()) > 2)])
+    return bool(re.search(rf"\b(?:{esya})[^.!?]{{0,40}}?\b(?:{_OLDU})\b", c))
 
 
 def bos_soz(cumle: str, cevap: str) -> bool:

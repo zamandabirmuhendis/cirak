@@ -190,6 +190,9 @@ def hizli(soz: str, now: datetime) -> dict | None:
         return {"cevap": araclar.calistir("list_reminders", {}, now)[0]}
     if (k := kayit.coz(soz)) and k[0] in araclar.hepsi():
         return {"cevap": araclar.calistir(*k, now)[0]}
+    if cfg.get("fastpath", True) and (isler := fastpath.sirali(soz)):
+        return {"cevap": " ".join(araclar.anlat_plug({}, {"adlar": [c["ad"] for c in i["liste"]], "on": i["on"],
+                                                          "hatalar": ev.ayarla(i["liste"], i["on"])}, now) for i in isler)}
     if cfg.get("fastpath", True) and (m := fastpath.esle(soz)):
         ad, args = m
         liste = args["liste"]
@@ -306,6 +309,8 @@ def sohbet_akisi(gecmis: list[dict], soz: str):
             pass
         elif tam != soz and re.search(r"hatırlat|ayarla|kurdu|kuruyor", dil.kucuk(cevap)):  # "sen seç" → "19:00'a ayarladım": kurulmadı
             ek = " Henüz kurmadım. " + ZAMAN_SOR["saat"]
+        elif kayit.bos_is(soz, cevap, [a for c in ev.liste for a in ev.adlari(c)]):  # "burası karanlık" → "ışıkları açtım": açılmadı
+            ek = " Dur, bunu aslında yapmadım. Kısaca söyler misin? Mesela: ışığı aç."
         elif kayit.bos_soz(soz, cevap):  # araç çağırmadan "yaptım" dedi; kullanıcı yapıldığını sanmasın
             ek = " Dur, bunu aslında yapmadım. Daha kısa söyler misin? Mesela: bunu hatırla, kedimin adı Pamuk."
         if ek:

@@ -6,8 +6,10 @@
 import io
 import re
 import subprocess
+import sys
 import threading
 import time
+import types
 import wave
 
 import numpy as np
@@ -48,8 +50,11 @@ def dalga(data: bytes) -> np.ndarray:
                 return np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
     except (wave.Error, EOFError):
         pass
-    import av
-    cevirici, parca = av.AudioResampler(format="s16", layout="mono", rate=16000), []
+    try:
+        import av
+        cevirici, parca = av.AudioResampler(format="s16", layout="mono", rate=16000), []
+    except (ImportError, AttributeError):  # kurulum dosyalarında PyAV yoktur (deploy/paket/topla.py)
+        raise Hazir_Degil("Bu ses biçimini açamıyorum. 16 kHz, tek kanallı wav gönder.") from None
     with av.open(io.BytesIO(data)) as k:
         for kare in k.decode(audio=0):
             parca += cevirici.resample(kare)
@@ -64,6 +69,10 @@ def _yerel(data: bytes, ipucu: str) -> str:
             from .yerel import kulak_yolu
             if not (yol := kulak_yolu()):
                 raise Hazir_Degil("Ses tanıma henüz kurulu değil. Ayarlar'dan kurabilirsin.")
+            try:  # faster-whisper açılırken PyAV'ı ister ama yalnız dosya açarken kullanır; ses ona hazır dizi olarak gidiyor
+                import av  # noqa: F401
+            except ImportError:
+                sys.modules["av"] = types.ModuleType("av")
             from faster_whisper import WhisperModel
             _model = WhisperModel(str(yol), device="cpu", compute_type="int8")
         parcalar, _ = _model.transcribe(dalga(data), language="tr", initial_prompt=ipucu, beam_size=1,

@@ -48,3 +48,20 @@ def test_hal_bildiren_soz_komutu_bozmaz():
     assert fastpath.esle("uyuyorum, her şeyi kapatır mısın")[1] == {"liste": ev.liste, "on": False}
     assert [c["ad"] for c in fastpath.esle("çok yoruldum, salon ışığını kapat")[1]["liste"]] == ["Salon ışığı"]
     assert fastpath.esle("kettle'ı, salon ışığını kapat") is None  # tanımadığı cihaz varsa karışmaz
+
+
+@pytest.mark.parametrize("soz,cevap,yalan", [
+    ("Çırak, burası çok karanlık oldu.", "Işıklar açıldı.", True), ("burası çok karanlık oldu", "Işıkları açtım, artık aydınlık.", True),
+    ("Çırak, ekran gözümü yoruyor.", "Ekran parlaklığını %50'ye düşürdüm. Gözlerin rahat etsin.", True), ("hava bunaltıcı", "Vantilatörü çalıştırdım.", True),
+    ("ekran gözümü yoruyor", "Monitörü kapatayım mı?", False), ("burası çok karanlık oldu", "Işığı açmamı ister misin?", False),
+    ("az önce ne yaptın?", "Az önce ışığı açtım.", False), ("bana kısa bir hikâye anlat", "Bir gece ışıklar açıldı ve kedi uyandı.", False),
+    ("bugün çok yoruldum", "Geçmiş olsun, biraz dinlen.", False)])
+def test_model_yapmadigi_isi_anlatirsa_yakalanir(soz, cevap, yalan):
+    assert kayit.bos_is(soz, cevap, ["Vantilatör"]) is yalan
+
+
+def test_yapilmayan_is_soylenir(istemci, model):
+    model.cevaplar.append({"cevap": "Işıkları açtım, artık aydınlık."})
+    r = istemci.post("/chat", json={"message": "burası çok karanlık oldu"}).json()["reply"]
+    assert r.startswith("Işıkları açtım") and "aslında yapmadım" in r
+

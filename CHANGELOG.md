@@ -1,6 +1,21 @@
 # Değişiklikler
 
-Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) örneğine, sürüm numaraları [anlamsal sürümlemeye](https://semver.org/lang/tr/) dayanır.
+Biçim [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) örneğine, sürüm numaraları [anlamsal sürümlemeye](https://semver.org/lang/tr/) dayanır.
+
+## [0.5.2] - yayımlanmadı
+
+İlk üç düzeltme, videodaki 60 denemelik sınavda çıkan hatalardır. Sınav 0.5.1 ile yapıldı: [docs/olcumler.md](docs/olcumler.md).
+
+### Düzeltildi
+
+- "Bütün ışıkları kapat" yalnız ışıkları kapatıyor; priz, monitör ve öteki cihazlar açık kalıyor.
+- Tek cümlede iki ayrı iş yapılıyor: "monitörü aç, ışığı kapat". Bir parçası anlaşılmazsa hiçbiri yapılmıyor, cümle dil modeline gidiyor.
+- Dil modeli bir cihazı açmadan "ışıkları açtım" derse Çırak bunu fark edip "bunu aslında yapmadım" diyor.
+- İçinde Türkçe harf olan yanlış bir jeton sunucuda hataya yol açmıyor, reddediliyor.
+
+### Değişti
+
+- Kurulum dosyalarından PyAV çıkarıldı. İçindeki FFmpeg derlemesi GPL lisanslı x264 ve x265 taşıyordu ve mikrofon için gerekmiyordu. Uygulama yaklaşık 45 MB küçüldü.
 
 ## [0.5.1] - 2026-12-31
 

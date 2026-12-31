@@ -116,3 +116,38 @@ def test_tuya_ciktilari(monkeypatch):
     ev.ekle({"ad": "Priz iki", "surucu": "tuya", "ayar": {**ortak, "cikis": "2"}})
     assert ev.ayarla(ev.bul("priz iki"), True) == {} and Dev.durum == {"1": False, "2": True}
     assert "k" not in ev.disari(ev.liste[-1])["ayar"].values()
+
+
+# ---------- 31 Aralık 2026 sınavında çıkan hatalar (docs/olcumler.md) ----------
+
+@pytest.mark.parametrize("soz", ["Çırak, bütün ışıkları kapat.", "tüm ışıkları kapat", "bütün lambaları söndür"])
+def test_butun_isiklar_yalniz_isiklari_kapatir(istemci, soz):
+    ev.ayarla(ev.liste, True)
+    assert istemci.post("/chat", json={"message": soz}).json()["reply"] == "Salon ışığı kapandı."
+    d = ev.durum()
+    assert {c["ad"]: d[c["id"]] for c in ev.liste} == {"Salon ışığı": False, "Vantilatör": True, "Monitör": True}
+
+
+def test_model_de_butun_isiklar_derse_yalniz_isiklar():
+    assert adlar(ev.bul("bütün ışıklar")) == ["Salon ışığı"] and len(ev.bul("hepsi")) == 3
+
+
+def test_priz_turundeki_lamba_da_isiktir():
+    ev.ekle({"ad": "Masa lambası", "oda": "", "tur": "priz", "surucu": "deneme"})
+    assert adlar(ev.bul("bütün ışıklar")) == ["Salon ışığı", "Masa lambası"]
+
+
+@pytest.mark.parametrize("soz,isik,monitor,cevap", [
+    ("Çırak, monitörü aç, ışığı kapat.", False, True, "Monitör açıldı. Salon ışığı kapandı."),
+    ("ışığı aç ve monitörü kapat", True, False, "Salon ışığı açıldı. Monitör kapandı.")])
+def test_tek_cumlede_iki_ayri_is(istemci, soz, isik, monitor, cevap):
+    ev.ayarla(ev.bul("ışık"), not isik)
+    ev.ayarla(ev.bul("monitör"), not monitor)
+    assert istemci.post("/chat", json={"message": soz}).json()["reply"] == cevap
+    d = {c["ad"]: ev.durum()[c["id"]] for c in ev.liste}
+    assert d["Salon ışığı"] is isik and d["Monitör"] is monitor
+
+
+def test_iki_isten_biri_anlasilmazsa_hicbiri_yapilmaz():
+    assert fastpath.sirali("monitörü aç, kapıyı kapat") is None and fastpath.sirali("ışığı aç, sonra akşam kapat") is None
+

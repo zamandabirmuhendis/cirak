@@ -16,7 +16,8 @@ Depoda bulunmayan, kurulumda indirilen parçalar (her biri kendi lisansıyla)
 - Python paketleri: server/requirements.txt ve server/requirements-bilgisayar.txt
 
 Kurulum dosyalarının (.dmg, .exe) içinde ayrıca CPython (PSF lisansı, python-build-standalone derlemesi) ve bu paketler bulunur;
-lisans metinleri paketteki python klasöründedir.
+lisans metinleri paketteki python klasöründedir. PyAV ve FFmpeg kurulum dosyalarına konmaz; kaynak koddan kurunca
+faster-whisper'ın bağımlılığı olarak PyPI'dan iner (PyAV: BSD-3-Clause; içindeki FFmpeg derlemesi x264 ve x265 yüzünden GPL-3.0).
 
 İsteğe bağlı parçalar
 - piper-tts: GPL-3.0. Çırak'ın parçası değildir ve kurulum dosyalarına girmez. Kullanıcı ses eklemek isterse ayrı iner;

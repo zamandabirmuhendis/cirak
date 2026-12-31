@@ -2,7 +2,7 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) örneğine, sürüm numaraları [anlamsal sürümlemeye](https://semver.org/lang/tr/) dayanır.
 
-## [0.5.2] - yayımlanmadı
+## [0.5.2] - 2026-12-31
 
 İlk üç düzeltme, videodaki 60 denemelik sınavda çıkan hatalardır. Sınav 0.5.1 ile yapıldı: [docs/olcumler.md](docs/olcumler.md).
 

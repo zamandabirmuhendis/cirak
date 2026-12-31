@@ -10,7 +10,7 @@ on:
         description: Ya da Hugging Face'teki bir model (yazan/model)
         default: ""
       sesler:
-        description: Hazır sesleri de dene
+        description: Hazır sesleri ve ses tanımayı da dene
         type: boolean
         default: true
 
@@ -51,6 +51,8 @@ jobs:
         with: {python-version: "3.12"}
       - run: pip install -q -r requirements-bilgisayar.txt
       - run: python -m eval.gercek sesler --cikti ../ses-ornekleri
+      - name: Ses tanıma, kurulum dosyasındaki gibi PyAV olmadan
+        run: pip uninstall -q -y av && python -m eval.gercek kulak
       - uses: actions/upload-artifact@v7
         with:
           name: ses-ornekleri

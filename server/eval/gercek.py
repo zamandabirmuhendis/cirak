@@ -3,6 +3,7 @@
     python -m eval.gercek model [--beyin qwen3-4b]      modeli indirir, Türkçe sınavı ve kısa bir sohbeti yapar
     python -m eval.gercek model --depo yazan/model      Hugging Face'teki hazır bir modelle
     python -m eval.gercek sesler [--cikti klasör]       hazır seslerin hepsini indirir, birer cümle söyletip .wav yazar
+    python -m eval.gercek kulak                          bir hazır sese cümle söyletir, ses tanıma onu yazıya çevirir
 
 İndirilenler --veri ile verilen klasöre iner (yoksa geçici klasör). GitHub'da "Gerçek deneme" iş akışı da burayı çalıştırır.
 """
@@ -95,16 +96,46 @@ def sesler(a):
         sys.exit(1)
 
 
+def kulak(a):
+    """Kurulum dosyasındaki gibi, PyAV olmadan da çalışmalı (iş akışı onu önce kaldırır)."""
+    import difflib
+    import importlib.util
+    import io
+    import re
+
+    import numpy as np
+    os.environ.update(CIRAK_YEREL="1", CIRAK_VERI=a.veri, CIRAK_VERI_KLASORU=str(Path(a.veri) / "kisisel"), CIRAK_CONFIG=str(Path(a.veri) / "config.yaml"))
+    from cirak import ses, stt, yerel
+    for f in yerel.KATALOG["kulak"]["dosyalar"]:
+        yerel.indir(yerel.KATALOG["kulak"]["taban"] + f["dosya"], Path(a.veri) / "modeller" / "kulak" / f["dosya"], f.get("sha256"), f["bayt"], lambda *_: None)
+    ses.hazir_indir(ses.HAZIR[0]["id"])
+    while ses.IS["asama"] == "suruyor":
+        time.sleep(0.5)
+    with wave.open(io.BytesIO(ses.uret(CUMLE, ses.IS["bitti"], 1.0))) as w:
+        x, hiz = np.frombuffer(w.readframes(w.getnframes()), np.int16), w.getframerate()
+    x = np.interp(np.arange(0, len(x), hiz / 16000), np.arange(len(x)), x).astype(np.int16)  # mikrofon gibi: 16 kHz, tek kanal
+    b = io.BytesIO()
+    with wave.open(b, "wb") as w:
+        w.setnchannels(1), w.setsampwidth(2), w.setframerate(16000), w.writeframes(x.tobytes())
+    pyav = "var" if importlib.util.find_spec("av") else "yok"
+    r = stt.cevir(b.getvalue())
+    sade = lambda s: re.sub(r"[^a-zçğıöşü0-9 ]", "", s.replace("I", "ı").replace("İ", "i").lower())
+    benzer = difflib.SequenceMatcher(None, sade(CUMLE), sade(r["text"])).ratio()
+    yaz(f"| PyAV | Söylenen | Duyulan | Benzerlik | Süre |\n| --- | --- | --- | --- | --- |\n| {pyav} | {CUMLE} | {r['text']} | %{benzer * 100:.0f} | {r['ms'] / 1000:.1f} sn |")
+    if benzer < 0.8:
+        sys.exit(1)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("ne", choices=["model", "sesler"])
+    ap.add_argument("ne", choices=["model", "sesler", "kulak"])
     ap.add_argument("--beyin", default="qwen3-4b")
     ap.add_argument("--depo", default="")
     ap.add_argument("--veri", default="")
     ap.add_argument("--cikti", default="ses-ornekleri")
     a = ap.parse_args()
     a.veri = str(Path(a.veri or tempfile.mkdtemp(prefix="cirak-gercek-")).resolve())
-    {"model": model, "sesler": sesler}[a.ne](a)
+    {"model": model, "sesler": sesler, "kulak": kulak}[a.ne](a)
 
 
 if __name__ == "__main__":

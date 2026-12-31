@@ -23,6 +23,7 @@ import requests
 from . import ayarlar
 from .config import VERI, bolum
 from .dil import buyuk_bas, sade
+from .okunus import okunus
 
 log = logging.getLogger("cirak.ses")
 KLASOR = VERI / "sesler"
@@ -252,7 +253,7 @@ def uret(yazi: str, ad: str = "", hiz: float = 0) -> bytes | None:
         return None
     buf = io.BytesIO()
     with wave.open(buf, "wb") as w:
-        _yukle(s["model"]).synthesize_wav(yazi[:1000], w, syn_config=_piper().SynthesisConfig(
+        _yukle(s["model"]).synthesize_wav(okunus(yazi[:1000]), w, syn_config=_piper().SynthesisConfig(
             length_scale=s.get("len", 1.0) / (hiz or ayarlar.al("ses_hizi"))))
     buf.seek(0)
     with wave.open(buf) as r:

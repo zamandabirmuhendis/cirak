@@ -228,6 +228,6 @@ export function zaman(iso) {
   const d = new Date(iso.replace(" ", "T")); if (isNaN(d)) return iso;
   const gun = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5);
   const saat = d.toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit"});
-  return ({0: "bugün", 1: "yarın", "-1": "dün"}[gun] ?? d.toLocaleDateString("tr-TR", {day: "numeric", month: "long"})) + " " + saat;
+  return ({0: "bugün", 1: "yarın", "-1": "dün"}[gun] ?? d.toLocaleDateString("tr-TR", {day: "numeric", month: "long", ...(gun > 0 && {weekday: "long"})})) + " " + saat;
 }
 export const buyukBas = (x) => x.charAt(0).toLocaleUpperCase("tr-TR") + x.slice(1);

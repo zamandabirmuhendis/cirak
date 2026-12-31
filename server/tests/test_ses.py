@@ -1,13 +1,16 @@
 """Ses ekleme, ses motoru ve sahne sesleri. Gerçek Piper yerine aynı biçimde davranan küçük bir taklit kullanılır."""
 import hashlib
 import json
+import shutil
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 import pytest
 
 from cirak import ayarlar, scenes, ses
+from cirak.okunus import okunus
 
 AYAR = {"audio": {"sample_rate": 22050}, "phoneme_id_map": {"a": [1]}, "espeak": {"voice": "tr"}}
 MODEL = b"\x08\x08" + b"\0" * 1_100_000
@@ -142,6 +145,39 @@ def test_motor_kurulamazsa_nedeni_gorunur(istemci, bos, monkeypatch):
     monkeypatch.setattr(ses.subprocess, "run", lambda k, **e: subprocess.CompletedProcess(k, 1, "", "no network"))
     istemci.post("/sesler/motor")
     assert "indirilemedi" in bitene_kadar(istemci)["is"]["hata"]
+
+
+OKUNUS = [
+    ("yarın 09:00", "yarın saat dokuz"), ("yarın 09:30", "yarın saat dokuz buçuk"), ("yarın 20:15", "yarın saat yirmi on beş"),
+    ("Tamam, yarın 13:00 için hatırlatacağım: toplantı.", "Tamam, yarın saat on üç için hatırlatacağım: toplantı."),
+    ("Tamam, annemi aramayı hatırlatacağım: 2 Ocak Cumartesi 11:00.", "Tamam, annemi aramayı hatırlatacağım: 2 Ocak Cumartesi saat on bir."),
+    ("Saat 18:42.", "Saat on sekiz kırk iki."), ("yarın 14:05 dişçi", "yarın saat on dört sıfır beş dişçi"), ("yarın 00:30", "yarın saat sıfır sıfır otuz"),
+    ("09:30'da", "saat dokuz buçukta"), ("14:00'e kadar", "saat on dörde kadar"), ("20:00'da", "saat yirmide"), ("10:30'u geçti", "saat on buçuğu geçti"),
+    ("18:00'den 19:45'e", "saat on sekizden saat on dokuz kırk beşe"), ("09:00-17:00 arası", "saat dokuz-on yedi arası"),
+    ("saat 23.00'te", "saat yirmi üçte"), ("18.30'da", "saat on sekiz buçukta"),
+    *((s, s) for s in ("3.50 lira", "3.50'ye aldım", "12:30:45", "0.5.0 sürümü", "192.168.1.70:8100", "2 Ocak'ta 17 derece")),
+]
+
+
+def test_saatler_konusma_diliyle_okunur():
+    assert [okunus(y) for y, _ in OKUNUS] == [o for _, o in OKUNUS]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node yok")
+def test_cihaz_sesi_de_ayni_okur():
+    js = Path(__file__).resolve().parents[2] / "clients" / "web" / "js" / "okunus.js"
+    kod = f"import {{okunus}} from {json.dumps(js.as_uri())}; console.log(JSON.stringify(JSON.parse(process.argv[1]).map(okunus)))"
+    r = subprocess.run(["node", "--input-type=module", "-e", kod, json.dumps([y for y, _ in OKUNUS])], capture_output=True, encoding="utf-8")
+    assert r.returncode == 0, r.stderr
+    assert json.loads(r.stdout) == [o for _, o in OKUNUS]
+
+
+def test_motora_okunusu_gider(istemci, motorlu, monkeypatch):
+    yukle(istemci, "Dedem")
+    giden, asil = [], ses._piper().PiperVoice.synthesize_wav
+    monkeypatch.setattr(ses._piper().PiperVoice, "synthesize_wav", lambda s, yazi, w, **k: giden.append(yazi) or asil(s, yazi, w, **k))
+    assert istemci.get("/tts", params={"text": "Hatırlatıcın var: yarın 09:00 fatura.", "voice": "dedem"}).status_code == 200
+    assert giden == ["Hatırlatıcın var: yarın saat dokuz fatura."]
 
 
 def test_sahne_sesi(istemci, tmp_path, monkeypatch):

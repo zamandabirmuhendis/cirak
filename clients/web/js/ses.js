@@ -1,6 +1,7 @@
 /* Sesli okuma. Cümleler sırayla çalınır; cevap daha yazılırken ilk cümle söylenmeye başlar. */
 import {D, NATIVE, bildir, cihaz, istek, native, yay} from "./cekirdek.js";
 import {halAl, halYaz, seviye} from "./yuz.js";
+import {okunus} from "./okunus.js";
 
 let ortam = null, kaynak = null, sira = [], caliyor = false, bitince = [], yerelBitti = null, uyarildi = false;
 
@@ -40,6 +41,7 @@ function dalga() {  // cihaz sesinin düzeyi okunamaz; ağız kendi ritmiyle oyn
   return () => { acik = false; };
 }
 function yerelSoyle(yazi) {
+  yazi = okunus(yazi);  // eklenen seslerde bunu sunucu yapar
   if (!NATIVE && !cihazSesi()) {
     if (!uyarildi) { uyarildi = true; bildir("Bu cihazda Türkçe ses yok; cevapları yazıyla veriyorum."); }
     return Promise.resolve();

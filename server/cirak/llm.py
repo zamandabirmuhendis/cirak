@@ -25,11 +25,14 @@ if YEREL and os.environ.get("CIRAK_LLM_ANAHTAR"):  # llama-server'a yalnız bu s
     http.headers["Authorization"] = "Bearer " + os.environ["CIRAK_LLM_ANAHTAR"]
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
 ANLAMADIM = "Bunu anlayamadım, tekrar söyler misin?"
+ZAMAN_SOR = {"celiski": "Zamanı tam anlayamadım, o yüzden kurmadım. Hangi gün, saat kaçta? Mesela: cumartesi on birde.",
+             "zaman": "Ne zaman hatırlatayım? Mesela: yarın dokuzda.", "saat": "Saat kaçta hatırlatayım?"}
 
 CTX = int(cfg.get("context", 4096))
 CEVAP_TOKEN = 220
 ARA_DK = float(cfg.get("session_gap_min", 30))  # bu kadar sessizlikten sonra yeni konuşma başlar
 _son = {"t": 0.0}
+_yarim = {"soz": "", "text": ""}  # zamanı sorulan hatırlatma: ilk cümle ve ne hatırlatılacağı
 
 
 def simdi_satiri(n: datetime) -> str:
@@ -103,7 +106,7 @@ def _istek(gecmis, soz, now, akis: bool, yalniz_cevap=False) -> dict:
 _NE = re.compile(r"\b(ne|neler|neyi|nelerdir|hangi)\b")
 
 
-def denetle(o: dict, soz: str) -> dict | None:
+def denetle(o: dict, soz: str, now: datetime) -> dict | None:
     """None: araç uydurma görünüyor, yalnız sohbet cevabı istenmeli."""
     if "arac" not in o:
         return o
@@ -114,7 +117,34 @@ def denetle(o: dict, soz: str) -> dict | None:
     if not a or (a.ipucu and not a.ipucu.search(t)):
         log.info("araç reddedildi: %s", o["arac"])
         return None
+    if o["arac"] == "add_reminder":
+        arg = o.get("argumanlar") or {}
+        try:
+            soru = zaman.soru(soz, zaman.vakit(arg["ne_zaman"], now), now)
+        except (KeyError, TypeError, ValueError):
+            soru = "celiski"
+        if soru:  # yanlış ya da uydurma bir zamana sessizce kurmaktansa sor
+            log.info("modelin verdiği zaman kurulmadı: %s", soru)
+            _yarim.update(soz=soz, text=str(arg.get("text") or zaman.SOZSUZ))
+            return {"cevap": ZAMAN_SOR[soru]}
     return o
+
+
+def _zamani_soruldu(gecmis: list) -> bool:
+    return bool(gecmis) and gecmis[-1]["content"].endswith(tuple(ZAMAN_SOR.values())) and time.time() - _son["t"] <= ARA_DK * 60
+
+
+def _zaman_cevabi(gecmis: list, soz: str, now: datetime) -> dict | None:
+    """Az önce zamanı sorduysak kısa cevabı ("cumartesi on birde", "dokuz") yarım kalan hatırlatmaya bağlar."""
+    if not _zamani_soruldu(gecmis):
+        return None
+    soz = dil.ayikla(soz, ayarlar.uyandirma_sozu())[1] or soz
+    if nz := zaman.tamamla(_yarim["soz"], soz, now):
+        return {"cevap": araclar.calistir("add_reminder", {"text": _yarim["text"], "ne_zaman": nz}, now)[0]}
+    if zaman.gun_cevabi(soz):  # gün geldi, saat hâlâ yok; yeni söylenen gün başa gelir ki o geçerli olsun
+        _yarim["soz"] = f"{soz} {_yarim['soz']}"
+        return {"cevap": ZAMAN_SOR["saat"]}
+    return None
 
 
 # ---------------- modelsiz yollar ----------------
@@ -238,7 +268,7 @@ def _coz(ham: str, soylenen: str) -> dict:
 def sohbet_akisi(gecmis: list[dict], soz: str):
     """Olaylar: {"t": "delta", "text"}… ve sonda {"t": "done", "reply", "ms", "sahne"?, "arac"?}"""
     t0, now, olcum = time.time(), simdi(), {}
-    h = hizli(soz, now)
+    h = hizli(soz, now) or _zaman_cevabi(gecmis, soz, now)
     if h:
         yield {"t": "delta", "text": h["cevap"]}
         if (h.get("sahne") or {}).get("sifirla"):
@@ -258,8 +288,10 @@ def sohbet_akisi(gecmis: list[dict], soz: str):
             olcum.setdefault("ilk_ms", round((time.time() - t0) * 1000))
             yield {"t": "delta", "text": p}
 
+    # zaman sorusunun cevabı tek başına "hatırlat" demez; ilk cümleyle birlikte denetlenir
+    tam = f"{soz} {_yarim['soz']}" if _zamani_soruldu(gecmis) and not zaman.TETIK.search(dil.kucuk(soz)) else soz
     ham, soylenen = yield from aktar(_istek(gecmis, soz, now, True))
-    o = denetle(_coz(ham, soylenen), soz)
+    o = denetle(_coz(ham, soylenen), tam if zaman.zaman_sozu(soz) else soz, now)  # konu değiştiyse soru yinelenmez
     if o is None:  # araç reddedildi: yalnız sohbet cevabı iste
         ham, soylenen = yield from aktar(_istek(gecmis, soz, now, True, yalniz_cevap=True))
         o = _coz(ham, soylenen)
@@ -269,8 +301,14 @@ def sohbet_akisi(gecmis: list[dict], soz: str):
         cevap, arac = araclar.calistir(o["arac"], o.get("argumanlar"), now)
     else:
         cevap = str(o["cevap"]).strip() or ANLAMADIM
-        if kayit.bos_soz(soz, cevap):  # araç çağırmadan "yaptım" dedi; kullanıcı yapıldığını sanmasın
+        ek = ""
+        if cevap in ZAMAN_SOR.values():
+            pass
+        elif tam != soz and re.search(r"hatırlat|ayarla|kurdu|kuruyor", dil.kucuk(cevap)):  # "sen seç" → "19:00'a ayarladım": kurulmadı
+            ek = " Henüz kurmadım. " + ZAMAN_SOR["saat"]
+        elif kayit.bos_soz(soz, cevap):  # araç çağırmadan "yaptım" dedi; kullanıcı yapıldığını sanmasın
             ek = " Dur, bunu aslında yapmadım. Daha kısa söyler misin? Mesela: bunu hatırla, kedimin adı Pamuk."
+        if ek:
             cevap += ek
             if soylenen:
                 yield {"t": "delta", "text": ek}

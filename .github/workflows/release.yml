@@ -29,6 +29,8 @@ jobs:
       - name: Aç, çalıştır, kapat
         run: |
           hdiutil attach clients/macos/build/*.dmg -mountpoint /tmp/dmg -nobrowse -quiet
+          # simgenin yeri diskteki (ayrışık) adla yazılmış mı; değilse simge pencerenin köşesine kaçar
+          python -c "import unicodedata as u; assert u.normalize('NFD', 'Çırak.app').encode('utf-16-be') in open('/tmp/dmg/.DS_Store', 'rb').read()"
           cp -R /tmp/dmg/*.app /tmp/Deneme.app
           codesign --verify --deep --strict /tmp/Deneme.app
           /tmp/Deneme.app/Contents/MacOS/Cirak & UYG=$!

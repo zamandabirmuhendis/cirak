@@ -5,10 +5,10 @@
 import logging
 import re
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, tzinfo
+from datetime import datetime, tzinfo
 from typing import Callable
 
-from . import ayarlar, dil, store
+from . import ayarlar, dil, store, zaman
 from .config import bolum
 from .devices import ev
 
@@ -93,12 +93,12 @@ def anlat_durum(a, r, now):
 # ---------------- hatırlatıcılar ----------------
 
 SAAT = {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"}
-GUN = {"bugün": 0, "yarın": 1, "öbür gün": 2}
 
 
 def zaman_yazisi(due: datetime, now: datetime) -> str:
+    """"yarın 09:00", "2 Ocak Cumartesi 11:00". Uzak günde ad da söylenir ki yanlış gün hemen fark edilsin."""
     d = (due.date() - now.date()).days
-    return f"{ {0: 'bugün', 1: 'yarın', 2: 'öbür gün'}.get(d) or f'{due.day} {AYLAR[due.month - 1]}'} {due:%H:%M}"
+    return f"{ {0: 'bugün', 1: 'yarın'}.get(d) or f'{due.day} {AYLAR[due.month - 1]} {dil.buyuk_bas(zaman.HAFTA[due.weekday()])}'} {due:%H:%M}"
 
 
 YALIN = re.compile(r"\b(toplantı|randevu|günü|koşu|ütü|uyku|gezi|tatili)$")  # "i" ile biter ama nesne eki değildir
@@ -117,15 +117,7 @@ def _baslik(ne: str) -> str:
 
 
 def add_reminder(a, now):
-    nz = a["ne_zaman"]
-    if "dakika_sonra" in nz:
-        due = now + timedelta(minutes=int(nz["dakika_sonra"]))
-    else:
-        h, m = map(int, nz["saat"].split(":"))
-        due = (now + timedelta(days=GUN[nz["gun"]])).replace(hour=h, minute=m, second=0, microsecond=0)
-        if due < now and nz["gun"] == "bugün":
-            due += timedelta(days=1)
-    iso = due.strftime("%Y-%m-%dT%H:%M")
+    iso = zaman.vakit(a["ne_zaman"], now).strftime("%Y-%m-%dT%H:%M")
     return {"id": store.add_reminder(_baslik(a["text"]), iso), "due_at": iso}
 
 
@@ -152,11 +144,11 @@ CEKIRDEK = [
     Arac("plug_status", 'cihaz durumunu SOR ("açık mı?", "hangileri açık?"). Hiçbir şeyi değiştirmez.', BOS,
          lambda a, now: {ev.al(i)["ad"]: v for i, v in ev.durum().items()}, anlat_durum,
          ornekler=[("ışık açık mı?", {})], acik=lambda: bool(ev.liste)),
-    Arac("add_reminder", 'YENİ hatırlatıcı kur. Mesajda saat ya da gün geçiyorsa ("akşam 8\'de", "yarın") gun + saat kullan; '
+    Arac("add_reminder", 'YENİ hatırlatıcı kur. Mesajda saat ya da gün geçiyorsa ("akşam 8\'de", "yarın", "cuma") gun + saat kullan; '
          'yalnız "X dakika/saat SONRA" denirse dakika_sonra kullan ("yarım saat sonra" → 30).',
          nesne({"text": YAZI, "ne_zaman": {"anyOf": [
              nesne({"dakika_sonra": {"type": "integer", "minimum": 1, "maximum": 10080}}),
-             nesne({"gun": {"enum": list(GUN)}, "saat": SAAT})]}}),
+             nesne({"gun": {"enum": [*zaman.GUNLER, *zaman.HAFTA]}, "saat": SAAT})]}}),
          add_reminder, lambda a, r, now: _hatirlatma_sozu(a["text"], zaman_yazisi(_iso(r, now), now)),
          ipucu=re.compile(r"hatırlat|uyar|haber ver|söyle|dedirt|alarm"),
          ornekler=[("yarın akşam 7'de faturayı hatırlat", {"text": "fatura", "ne_zaman": {"gun": "yarın", "saat": "19:00"}}),

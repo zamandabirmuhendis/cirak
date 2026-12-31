@@ -114,7 +114,7 @@ python deploy/paket/topla.py                                                # Py
 PAKET=$PWD/deploy/paket/build/cirak clients/macos/build.sh --release        # Mac: .dmg
 ```
 
-Windows'ta ikinci adım: `iscc /DSurum=0.5.0 deploy\paket\cirak.iss` ([Inno Setup](https://jrsoftware.org/isinfo.php) gerekir). GitHub'da ikisini de `Sürüm` iş akışı yapar.
+Windows'ta ikinci adım: `iscc /DSurum=0.5.1 deploy\paket\cirak.iss` ([Inno Setup](https://jrsoftware.org/isinfo.php) gerekir). GitHub'da ikisini de `Sürüm` iş akışı yapar.
 
 ## Telefon
 
